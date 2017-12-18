@@ -1,742 +1,423 @@
-            
+<div  class="WordSection1">     
 [[Image:image001.png|Description: Résultat de recherche d'images pour &quot;minnie mouse image&quot;]]
-
-   <br>  
+   <br> 
+<div  style="border:none;border-bottom:solid #4F81BD 1.0pt;padding:0cm 0cm 4.0pt 0cm"> 
 LoRaWAN
 mini-mouse
-
- 
  Specification
-
-  
+</div> 
 Nicolas Sornin
-
-     
 The following persons have contributed to this specification:
-
- 
 Fabien Holin, Miguel Luis, Olivier Gimenez, Gregory Cristian
 (Semtech)
-
  <br>    
 Table of Contents
-
- 
 [[1.      Revisions. 3]]
-
- 
 [[2.      Background. 3]]
-
- 
 [[The minimal classA LoRaWAN modem.. 3]]
-
- 
 [[Class B&C support. 3]]
-
- 
 [[OS or real time OS support. 4]]
-
- 
 [[4.      Top-level requirements. 4]]
-
- 
 [[5.      Application interface. 5]]
-
- 
 [[6.      Interface to MCU hardware resources. 6]]
-
- 
 [[Real time clock functions. 6]]
-
- 
 [[SPI interface. 7]]
-
- 
 [[Power management. 7]]
-
- 
 [[Nonvolatile memory. 8]]
-
- 
 [[7.      Radio interface. 8]]
-
- 
 [[8.      Crypto interface. 9]]
-
- 
 [[9.      Operation of the Stack state machine. 11]]
-
- 
 [[Components. 11]]
-
- 
 [[Processing of the Received radio packets in the radioISR routine. 11]]
-
- 
 [[ClassA state machine. 13]]
-
- 
 [[classC state machine. 15]]
-
-                  
 = 1.     Revisions =
-                              
 {| border="1"
 |-
 | 
 V0
-
- 
 | 
 Initial release 22 sept 2017 : NS
-
- 
 |-
 | 
 V1
-
- 
 | 
 Added MAC state machine diagram and some state
 descriptions : NS
-
- 
 Added list of app-MAC layer interface functions
-
- 
 |-
 | 
 V2
-
- 
 | 
 Merged comments
-
- 
 Modified state machine to include classC
-
- 
 Added classC interface functions
-
- 
 |-
 | 
 V6
-
- 
 | 
 Added MCU related primitives
-
- 
 Added radio related primitives
-
- 
 Refined state machine definitions
-
- 
 Started to better define the App-stack stack API
-
- 
 |-
 | 
 V7
-
- 
 | 
 Added a custom parameter classC start function (for
 multicast of FUOTA)
-
- 
 Added preliminary crypto interface functions
-
-  
 |-
 | 
 V8
-
- 
 | 
 Added RTC calibration primitive RTC_osc_ppm(), useful
 for temperature compensation of RTC XTAL for fine clock synchro
-
- 
 |-
 | 
 V9
-
- 
 | 
 Modified RTC primitives, to separate mSec &amp; Seconds
-
- 
 |} 
 = 2.     Background =
- 
 For very simple applications with minimal resources or for
 industrial products, we need a minimalistic LoRaWAN stack approach with a
 well-defined architecture.
-
- 
 This document provides the expected use-cases of that
 minimalistic stack and the architecture of the stack. This project is intended
 to be community driven and to include contributions from various sources; hence
 the interfaces between different blocks must be precisely defined.
-
-  
 3. 
 Use-cases
-
- 
 == The minimal classA LoRaWAN modem ==
- 
 In that scenario the stack acts as a very simple modem for
 the application layer.
-
- 
 The application should still be able to use most of the MCU
 cycles.
-
- 
 The stack shall consist of a minimal Interrupt Service
 Routine with the '''shortest''' execution possible, and a process that must be
 called periodically by the application (or the OS)  handling all the MAC layer
 state machine. This periodic call is not necessary once the stack state is
 IDLE.
-
- 
 == Class B&C support ==
- 
 The stack is architecture to support class B&amp;C in the
 future without major change.
-
-  
 == OS or real time OS support ==
- 
 The stack shall be usable without any OS (the main()
 consists of a loop that runs periodically) or as a thread of an OS.
-
-   
 = 4.     Top-level requirements =
-                                                                                                          
 {| border="1"
 |-
 | 
 1
-
- 
 | 
 It should
 be easy to strip-down the stack to build a transmit only version with absolutely
 minimal memory/code space footprint
-
- 
 |-
 | 
 2
-
- 
 | 
 The stack
 shall support a single region. The region supported is defined at compile
 time by including a single region specific file in the project.
-
- 
 |-
 | 
 3
-
- 
 | 
 The stack
 code shall never spend more than 1msec in any interrupt servicing routine
-
- 
 |-
 | 
 4
-
- 
 | 
 All
 cryptographic operations shall go through the interface defined with
 Miguel+ST and be compatible with a hardware secure element or an emulated
 secure element
-
- 
 |-
 | 
 5
-
- 
 | 
 The stack
 shall initially support class A but be upgradeable to class B&amp;C
-
- 
 |-
 | 
 6
-
- 
 | 
 The user
 should be able to use the radio between LoRaWAN packets as he wants. In
 particular it should be straightforward for the user to do direct register
 read/write on the radio, direct SPI accesses, or any low level operation he
 wants.
-
- 
 |-
 | 
 7
-
- 
 | 
 Each radio
 LoRaWAN transmission/ reception shall be entirely self-sufficient, meaning
 that the stack should assume that the radio can be in any state before the call,
 because the user may have used it for another purpose in the meantime.
-
- 
 |-
 | 
 8
-
- 
 | 
 The stack shall be easy to port on an RTOS for
 applications requiring multi-tasking that cannot accommodate blocking calls.
-
- 
 |-
 | 
 9
-
- 
 | 
 The stack shall be compatible with LoRaWAN1.0.2
-
- 
 |-
 | 
 10
-
- 
 | 
 In classC the stack shall support at least one
 multicast address
-
- 
 |-
 | 
 11
-
- 
 | 
 The stack shall maintain a total TOA counter and a
 total radio energy meter counter (the amount in mA/h of energy that has been
 used by the radio communications since the last reset of the MAC) accessible
 by the application.
-
- 
 |-
 | 
 12
-
- 
 | 
 The stack shall not enforce duty-cycle limitation in
 any region. The application is responsible for that limitation if applicable.
 But the stack shall provide the user with the current estimated duty cycle
 used.
-
- 
 |-
 | 
 13
-
- 
 | 
 The stack shall autonomously perform the
 retransmissions in case NbTrans&gt;1.
-
- 
 |-
 | 
 14
-
- 
 | 
 The stack shall not retransmit autonomously
 “confirmed” frames in case the acknowledgement is not received. The decision
 to re-transmit in that case is left to the application
-
- 
 |-
 | 
 15
-
- 
 | 
 The stack shall be MCU architecture independent. The
 calls to MCU hardware specific function (like SPI, timer, sleep, FLASH
 context write/restore) shall be abstracted with a simple and generic
 interface
-
- 
 |-
 | 
 16
-
- 
 | 
 The stack shall feature a clock_precision parameter
 to compute the timing advance and length of RX windows opening. That
 parameter reflect the actual precision of the MCU real-time-clock (from a few
 ppm to 1000ppm in case of an RC oscillator)
-
- 
 |-
 | 
 17
-
- 
 | 
 It shall be possible to switch from class
 A to class C during operation. To be discussed, not absolutely necessary
-
- 
 |-
 | 
 18
-
- 
 | 
 The stack shall have 3 data rate stragtegy modes :
-
- 
 · 
 Static (ADR
 enabled) [not possible for TX only devices]
-
- 
 · 
 Mobile low
 power (DR distribution steered toward high data rates)
-
- 
 · 
 Mobile long range
 (DR distribution steered toward low data rates)
-
- 
 |-
 | 
 18bis
-
- 
 | 
 The user shall be able to define its own data rate
 strategy easily
-
- 
 |-
 | 
 19
-
- 
 | 
 The stack shall be compatible with ABP or OTA mode,
 but the mode is selected at compile time. No requirement to support both with
 the same executable.
-
- 
 |-
 | 
 20
-
- 
 | 
 The stack shall reply immediately to MAC commands ,
 and generate the necessary uplinks
-
- 
 |-
 | 
 21
-
- 
 | 
  The state of the MAC layer should be grouped in a
 single data struct that can be saved to / restored from non-volatile memory
-
- 
 |-
 | 
 22
-
- 
 | 
 Unit tests must be written for each function
-
- 
 |-
 | 
 23
-
- 
 | 
 Created code must be compiler agnostic
-
- 
 |-
 | 
 24
-
- 
 | 
 The stack shall be written in C++ using objects
-
- 
 |-
 |  
 |  
 |} 
 Table 1
-
- 
 = 5.     Application interface =
-  
 API between stack and the application.
-
- 
 L is the LoRAWAN stack object.
-
-                                                                              
 {| border="1"
 |-
 | 
 L.join()
-
-  
 | 
 Tries to
 join the network. Sends a single JoinRequest frame. Does nothing and return
 error code if the MAC is already joined.
-
- 
 Always
 return an error for
 ABP devices (device is already joined)
-
- 
 |-
 | 
 L .isJoined()
-
- 
 | 
 Returns
 the join state
-
- 
 1: the
 device is joined to a network
-
- 
 0: the
 device is not connected
-
- 
 Always
 returns 1 for ABP devices
-
- 
 |-
 | 
 L.send(fport,data)
-
-  
 | 
 Sends an
 uplink. Fails if the MAC layer is not in the “idle” state or hasn’t joined
 the network yet.
-
- 
 |-
 | 
 L.DLfifoStatus()
-
- 
 | 
 Returns
 the number of downlink frames currently queued in the MAC, 0 if nothing.
-
- 
 |-
 | 
 L.getAppDlframe()
-
- 
 | 
 Returns
 the first applicative frame content in the downlink queue if the queue is not
 empty , error code otherwise
-
- 
 |-
 | 
 L.payloadLimit()
-
-  
 | 
 Returns
 the max applicative payload length of the next uplink
-
- 
 |-
 | 
 L.adrModeSelect()
-
-  
 | 
 Select
 between the 3 data rate strategy mode
-
- 
 1. Static (network controlled ADR)
-
- 
 2. Mobile long range
-
- 
 3. Mobile low power
-
- 
 |-
 | 
 L.devAddr()
-
- 
 | 
 Returns
 the current devAddr of the device
-
- 
 |-
 | 
 L.getPowerDR()
-
- 
 | 
 returns
 the next transmission power and DR
-
- 
 ''debug
 or instrumentation purposes only''
-
- 
 |-
 | 
 L.getTotalTimeOnAir()
-
- 
 | 
 Total
 transmit time since the stack started expressed in seconds.  Result is a
 Uint32
-
- 
 |-
 | 
 L.getMACstate()
-
- 
 | 
 returns
 the current state of the MAC layer.
-
- 
 ''debug
 or instrumentation purposes only''
-
- 
 |-
 | 
 L.LoRaWANProcess()
-
- 
 | 
 Runs the MAC layer state machine. Must be called
 periodically by the application has long as MAC state is not “idle”. Not
 timing critical. Can be interrupted. Returns the current MAC state.
-
- 
 |-
 | 
 Functions specific for classA+C devices
-
- 
 |-
 | 
 L.enableClassC()
-
- 
 | 
 Enables  unicast classC mode of operation (receiver
 continuously on)
-
- 
 The default MAC RX2 parameters are used
-
- 
 Both unicast &amp; multicast packets may be received
-
- 
 |-
 | 
 L.enableClassCcustomParams
 (channel,DR)
-
- 
 | 
 Enables or disables custom classC
 mode of operation (receiver continuously on)
-
- 
 The channel , DR, ..
 are provided by the app layer as parameters of this function
-
- 
 Both unicast &amp; multicast packets may be received
-
- 
 |-
 | 
 L.disableClassC()
-
- 
 | 
 Stops all classC operations. Returns to classA mode.
 This function MUST be called to switch between the 2 classC modes
-
- 
 |-
 | 
 L.getClassCdownlinks()
-
- 
 | 
 Returns the downlinks that were received during the
 classC RX2 slot since last call to this function. Returns an empty buffer if
 no packet was received.
-
- 
 In classC mode the application must call this
 function periodically.
-
- 
 |-
 |  
 |  
@@ -745,564 +426,295 @@ function periodically.
 |  
 |} 
 Table 2
-
- 
 = 6.     Interface to MCU hardware resources =
- 
 The stack assumes the following MCU related methods are
 available.
-
- 
 == Real time clock functions ==
-  
 The stack entire timing relies on the real time clock and a
 dedicated RTC alarm. The stack does not use any timer. The RTC alarm used by
 the stack '''CANNOT''' be shared with another process (the application for
 example). This dedicated alarm is only managed by the stack.
-
- 
 The stack assumes the following functions exist:
-
-  
 '''[uint32 mSeconds] = RTC_getTime_mSec();'''
-
- 
 ''mSeconds'' is the number of milli-second since
 00:00:00, Sunday 6th of
 January 1980 (start of the GPS epoch) modulo 2^32. This counter wraps every 49
 days approximately.
-
- 
 ''For example: ''October 18th,2017 at 00:00:00UTC
 corresponds to [2614077008]
-
-  
 '''[uint32 Seconds] = RTC_getTime_Sec();'''
-
- 
 ''Seconds'' is the number of second since 00:00:00,
 Sunday 6th of January
 1980 (start of the GPS epoch) modulo 2^32.
-
- 
 For example October 18th,2017 at 00:00:00UTC corresponds to
 [1192320018]
-
-   
 '''Uint8 Error = RTC_setAlarm_mSec(uint32 mseconds);'''
-
- 
 This function programs an alarm for the time corresponding
 to the counter value [mSeconds]. The definition of this field is the same than
 for the RTC_getTime_mSec() function. The time module generates an interrupt
 when the result of RTC_getTime_mSec() reaches '''mseconds.'''
-
- 
 The stack MUST never attempt to program an alarm more than
 24h ahead of current time.
-
- 
 If the alarm time is already passed, the function shall
 return error code 1.
-
- 
 If the alarm time is more than 24h in the future, the
 function shall return error code 2.
-
- 
 If no error, function returns 0.
-
-  
 '''RTC_adjust(int32 delta_seconds , int16 delta_mseconds);'''
-
- 
 This function is used to synchronize the device’s RTC clock
 to the network provided clock.
-
- 
 When this function is called delta_seconds +
 delta_mseconds/1000 must '''added''' to the internal time base of the device.
-
- 
 Delta_seconds &amp; delta_mseconds are signed integers.
-
-  
 '''RTC_osc_ppm(int16 ppm);'''
-
- 
 This function is used to optionally fine-tune the 32kHz
 clock frequency used as input to the RTC.
-
- 
 ''Ppm ''is a signed integer providing the expected
 correction factor expressed in ppm (part per million).
-
- 
 Ppm=1 means that the oscillator should accelerate by 1ppm
-
- 
 Pm=-1 ….. Should slow the oscillator down by 1ppm
-
- 
 This correction might be mapped to some hardware functionalities
 of the RTC or performed purely in software. This choice is MCU/platform
 specific and should not impact the stack.
-
- 
 The correction range allowed SHALL be [-400 to 400]ppm
-
- 
 Using this function the stack SHALL always be capable of
 bringing the RTC accuracy in the [-10:10] ppm range starting from an initial
 [-400:400]ppm un-calibrated range. The maximum +/-10ppm final accuracy is
 selected because it corresponds to &lt;2sec over 48h maximum drift which is
 appropriate for most applications.
-
-  
 == SPI interface ==
-  
 '''SPI_init()'''
-
- 
 '''SPI_close()'''
-
- 
 '''SPI_read(address,*buffer,len)'''
-
- 
 '''SPI_write(address,*buffer,len)'''
-
- 
 To be completed with exact parameters
-
-  
 == Power management ==
-  
 '''Deep_sleep()'''
-
- 
 The application may call the deep_sleep() function to put
 the MCU in deep-sleep mode.
-
- 
 In this mode, only an alarm on the real time clock may
 wake-up the MCU. Other IRQs are ignored.
-
- 
 In this state the target current for the platform is
 &lt;2uA. (with RTC running)
-
- 
 '''Stand_by()'''
-
- 
 The application or the stack may call the stand_by()
 function to temporarily put the MCU in a low power mode. The stand_by mode is
 intended to be used to lower the MCU current consumption while waiting for a
 radio IRQ event or any other interrupt.
-
- 
 In this mode the target current is  &lt; 100uA
-
-  
 == Nonvolatile memory ==
- 
 The stack needs to be able to store &amp; restore its state
 form non-volatile memory.
-
- 
 For this purpose the stack will call:
-
- 
 '''Store_context(*struct,len,address)'''
-
- 
 '''Restore_context(*struct,len,address)'''
-
- 
 *struct is a pointer to a struct containing the entire MAC
 state.
-
- 
 Len is the number of bytes of the struct
-
- 
 Address is the start address at which the struct is stored
 in the FLASM memory space.
-
-   
 = 7.     Radio interface =
- 
 All the following functions are radio specific, meaning the
 code is different for a SX1272,SX1276 or SX1261/62 radio.
-
-  
 '''Radio_init()'''
-
-  
 '''Radio_send_lora(SF,BW,channel,power,*buffer,len)'''
-
- 
 Call to that function are not blocking, the function must
 not wait the end of the transmission to return
-
-  
 '''Radio_send_GFSK(channel,power,*buffer,len)'''
-
- 
 Only 50kbit/sec GFSK is supported in mini-mouse
-
- 
 Call to that function are not blocking, the function must
 not wait the end of the reception to return
-
-   
 '''Radio_receive_lora(SF,BW,channel,SingleCont)'''
-
- 
 ''SingleCont : ''0=single RX , 1=continuous RX (for
 classC)
-
- 
 Call to that function are not blocking, the function must
 not wait the end of the reception to return
-
-   
 '''Radio_receive_GFSK(channel,SingleCont)'''
-
- 
 It should be possible to call Radio_receive_X() when the
 radio is already active in receive mode. For example, in classC the radio first
 opens an RX2 slot after TX. The stack shall simply call the
 radio_receive_lora(..) function to switch it to the RX1 receive slot at the
 appropriate instant. The stack shall not have to go through an intermediate
 radio state.
-
-  
 '''Radio_sleep()'''
-
- 
 Puts radio in minimum power mode and returns
-
-  
 '''Uint8 Status=Radio_getIRQstatus()'''
-
- 
 This function returns the trigger of the radio IRQ. The
 possible return values are:
-
-                          
 {| border="1"
 |-
 | 
 Status
-
- 
 | 
 Cause
-
- 
 |-
 | 
 0
-
- 
 | 
 Radio
 error (PLL did not lock , calibration error, ..)
-
- 
 |-
 | 
 1
-
- 
 | 
 RX
 finished , a payload was received
-
- 
 |-
 | 
 2
-
- 
 | 
 RX
 timeout, the radio went out of RXsingle mode , no payload was received
-
- 
 |-
 | 
 3
-
- 
 | 
 TX finished. The radio finished transmitting a frame
-
- 
 |-
 | 
 Anything
 else ?
-
- 
 |  
 |} 
 Table 3
-
-  
 '''*buffer = Radio_fetchRXpayload()'''
-
- 
 This function is called when a payload has been received to
 fetch the payload from the radio.
-
- 
 = 8.     Crypto interface =
-  
 The crypto interface defines a few functions that MUST be
 used for all cryptographic operations. Those functions may be implemented in
 software or implemented by a hardware secure element without any dependency on
 the stack.
-
-  
 '''Crypto_setKey(key , keyindex)'''
-
- 
 ''Key'' : 16 bytes key
-
- 
 ''Keyindex'' : 0 AppKey , 1 NwkKey (1.1 only) , 2 McKEKey
 (optional) , 3 AppSKey, 4 NwkSKey.
-
- 
 Allows the application to provision root keys &amp;session
 keys.
-
-  
 '''Crypto_deriveMcKey(encrypted_McKey , McGoupIndex)'''
-
- 
 Allows the application to provision a multicast group
 session keys from an encrypted McKey.
-
- 
 McGoupIndex integer in [0:3] using the McKEKey transport
 key.
-
-  
 '''[*buffer_encrypted,error] = crypto_EncryptAndMIC(*frame_header
 , *FOpt,*payload_clear);'''
-
- 
 Frame_header struct containing all uplink packet fields
 (MHDR,devAddr,Fcount , Fopt_length,…).
-
- 
 Fopt : buffer containing optional FOpt MAC commands , max 15
 bytes
-
- 
 Payload_clear is the application payload whose content will
 be encrypted. The function always used the unicast AppSKey &amp; NetSKey to
 encrypt &amp; MIC the frame.
-
- 
 The function returns error=0 &amp; the actual LoRaWAN frame ready
 to transmit in case of success.
-
- 
 The function can also return the following error codes.
-
-                  
 {| border="1"
 |-
 | 
 Error code
-
- 
 | 
 meaning
-
- 
 |-
 | 
 1
-
- 
 | 
 The UL
 frame counter has not been incremented
-
- 
 |-
 | 
 2
-
- 
 | 
 The
 AppSKey or the NetSKey are not defined
-
- 
 |-
 |  
 |  
 |} 
 Table 4
-
-   
 '''[*payload_clear,*Fopt_clear,error]
 = crypto_verifyMICandDecrypt(frame_header , *complete_frame,keySet);'''
-
- 
 ''Frame_header'' . struct containing all pre-parsed
 packet fields (MHDR,devAddr,Fcount,MIC, Fopt_length,…).
-
- 
 ''complete_frame'' buffer containing the complete DL
 frame bytes.
-
- 
 This function may use a multicast or unicast AppSKey &amp;
 NetSKey to check MIC &amp; decrypt the frame.
-
- 
 ''keyset'' is the index of the pair of
 AppSkey&amp;NetSkey to use for the operation. This might be the device’s
 unicast key pair or one of the multicast key pair. ''Keyset''=0 always
 corresponds to the unicast keys. keyset=1 corresponds to multicast group 0, etc
 … Valid range [0, 4]
-
-  
 The function returns error=0 &amp; the actual decrypted
 payload &amp; FOpt field in case of success.
-
- 
 The function can also return the following error codes.
-
-                      
 {| border="1"
 |-
 | 
 Error code
-
- 
 | 
 meaning
-
- 
 |-
 | 
 1
-
- 
 | 
 The DL
 frame counter corresponding to the keyset has not been incremented
-
- 
 |-
 | 
 2
-
- 
 | 
 The
 AppSKey or the NetSKey corresponding to ''keyset'' are not defined
-
- 
 |-
 | 
 3
-
- 
 | 
 The MIC does not match
-
- 
 |-
 |  
 |  
 |} 
 Table 5
-
- 
 Note: Fopt is include in the return fields for future
 compatibility with LoRaWAN1.1 where FOpt will be encrypted
-
-  
 '''Crypto_MICjoinRequest(*buffer)'''
-
- 
 Encrypt and Computes the MIC of a JoinRequest frame.
-
- 
 Buffer : fixed size 11bytes [MHDR + joinEUI + devEUI +
 devNonce]
-
- 
 Returns the full JoinRequest frame ready to send.
-
-  
 '''[error]=crypto_processJoinAccept(*buffer)'''
-
- 
 Buffer : 16 or 32 bytes Join Accept message has received
 from the radio.
-
- 
 Decrypt the message, checks the nonce value of the
 JoinAccept , if valid then check the MIC, then proceeds to derive new
 AppSKey&amp;NetSKey.
-
- 
 Returns : the decrypted content of the joinAccept frame if
 MIC matches. Error otherwise.
-
-                          
 {| border="1"
 |-
 | 
 Error code
-
- 
 | 
 meaning
-
- 
 |-
 | 
 0
-
- 
 | 
 Successful,
 new session keys have been derived, the stack shall reset the unicast
 UL&amp;DL frame counters
-
- 
 |-
 | 
 1
-
- 
 | 
 The nonce
 has already been used
-
- 
 |-
 | 
 2
-
- 
 | 
 The MIC is
 invalid
-
- 
 |-
 |  
 |  
@@ -1311,26 +723,14 @@ invalid
 |  
 |} 
 Table 6
-
-   
 To be done: Need to add all multicast key derivation &amp;
 transport related functions
-
-  
 = 9.     Operation of the Stack state machine =
- 
 == Components ==
-  
 The stack operation requires 3 main components:
-
-  
 '''The LoRaWAN_process() function'''
-
- 
 This function manages the state of the MAC and performs all
 the computation intensive (crypto) tasks of the MAC.
-
- 
 This function is called periodically by the user’s
 application whenever the state of the MAC is not '''idle'''. The function is
 not timing critical, can be called at any time and can be interrupted by any
@@ -1340,417 +740,224 @@ of the RX1 slot. Therefore when the stack is active a call periodicity of
 roughly 500mSec is recommended. Alternatively, this function can be called any
 time the radioISR or timerISR routine have been triggered, in that case no
 periodic calls are required.
-
-  
 '''The radioISR routine'''
-
- 
 This routine is called every time the radio produces an IRQ
 (rx_finished,tx_finished or time_out). The code executed depends on the state
 of the radio and the state of the MAC as set by the lorawan_process() function.
-
- 
 This routine is as short as possible and shall never take
 the MCU for more than a milli-second.
-
- 
 This routine is un-interruptible, meaning that if a user’s
 IRQ is triggered during the execution of this routine, it will have to wait the
 end of the routine to be processed.
-
-  
 '''The timerISR routine'''
-
- 
 This routine is called when the dedicated MAC timer trigs.
 The code executed depends on the state of the radio and the state of the MAC as
 set by the lorawan_process() function.
-
- 
 This routine is as short as possible and shall never take
 the MCU for more than a milli-second.
-
- 
 This routine is un-interruptible, meaning that if a user’s
 IRQ is triggered during the execution of this routine, it will have to wait the
 end of the routine to be processed.
-
-    
 == Processing of the Received radio packets in the radioISR routine ==
-  
 For both classA and classC modes of operation, the radio
 produces and IRQ when a valid packet is received.
-
- 
 This IRQ is processed by the radioISR() interrupt service
 routine.
-
-  
 If the radio state is '''RX1''','''RX2''' or '''RX2cont'''
  this routine performs the following tasks:
-
- 
 Check the radio status (timeOut,
 CRC error, …..)
-
- 
 If a valid packet was received
 then fetch the content of the radio data buffer
-
- 
 If the devAddr field of the
 fetched data matches the unicast or one of the multicast devAddr of the device then:
-
- 
 · 
 append it to the ''rx_buffer fifo''
-
- 
 · 
 increment the ''rx_packet_counter''
-
- 
 Reset radio IRQ
-
-  
 The packets pushed into the ''rx_buffer_fifo'' memory
 space will be processed offline (outside the radioISR) by the
 LoRaWAN_process().
-
-  
 The memory allocated to the ''rx_buffer_fifo ''is a
 static parameter that can be configured by the user. This parameter is a
 function of many parameters:
-
- 
 · 
 The periodicity at which LoRaWAN_process() is called. (longer
 delays between calls mean that more packets may be received in between)
-
- 
 · 
 How many multicast address are used?
-
- 
 · 
 Does the network use DL traffic bursts?
-
- 
 · 
 How many bytes in a typical DL ?
-
-  
 The default size recommended is 512 bytes.
-
- 
 If the application is designed in a way such that
 LoRaWAN_process() is called every time the radioISR routine has fetched a
 packet then the buffer only needs to contain a single frame.
-
- 
 If a packet is received but there is not enough space in the
 buffer then the radioISR routine shall set a ''rx_buffer_overflow'' flag. All
 further frames received are discarded until the buffer can be emptied by the
 LoRaWAN_process. The LoRaWAN_process() shall unset the flag during its next
 call. This flag is just a notification to the programmer than the buffer is
 maybe too small or that the lorawan_process() is not called frequently enough.
-
- 
 == ClassA state machine ==
- 
 [[Image:image002.png]]
-
-  
 Whenever the MAC state is not '''idle''' the user must call
 the LoRaWAN_process() at least every 500mSec
-
- 
 The processDL and the updateMAC states could be merged but
 keeping them separately allows for shorter blocking calls of the
 LoRaWAN_process() calls. This is better if the user wants to run some critical
 real time task in the background.
-
-    
 '''Typical class A transmit + RX process steps'''
-
-                                                                  
 {| border="1"
 |-
 | 
 '''Event triggering the change'''
-
- 
 | 
 '''LoRaWAN-process() operations
 executed when called'''
-
- 
 | 
 '''ISR_radio'''
-
- 
 '''Instruction executed when a radio
 IRQ is received'''
-
- 
 | 
 '''ISR_timer'''
-
- 
 '''Instruction executed when the
 LoRaWAN timer IRQ is received'''
-
- 
 |-
 | 
 Default state '''Idle'''
-
- 
 | 
 Never called , or return immediately without doing
 anything
-
- 
 | 
 Nothing
-
- 
 | 
 nothing
-
- 
 |-
 | 
 User or MAC layer calls send()
-
- 
 The send() function builds payload and put the radio
 in TX, sets radioISR routine , state changes to '''Send, '''radio state to '''TX'''
-
- 
 | 
 returns immediately without doing anything
-
- 
 | 
 On TX_finished , timestamp, set radio state to '''TX_FINISHED'''
 , kill radio
-
- 
 | 
 nothing
-
- 
 |-
 | 
 App calls LoRaWAN_process() and
-
- 
 state=='''Send '''
-
- 
 and Radio_state = '''TX_FINISHED'''
-
- 
 | 
 State =&gt;
 '''RX1'''
-
- 
 Sets timer
 for RX1 start
-
- 
 Sets
 timerISR code, sets radioISR code
-
- 
 | 
 On
 RX_finished or RX_timeout , read data buffer if any, set radio state to '''RX_FINISHED1'''
 , kill radio
-
- 
 | 
 Start radio
 to singleRX with RX1 param. set radio state to '''RX_ON'''
-
- 
 |-
 | 
 App calls LoRaWAN_process() and
-
- 
 state=='''RX1''' and Radio_state = '''RX_FINISHED1'''
-
- 
 | 
 If packet
 received go to '''processDL'''
-
- 
 Else
-
- 
 Go to '''RX2'''
-
- 
 Sets timer
 for RX2 start
-
- 
 Sets
 timerISR code, sets radioISR code
-
- 
 | 
 On
 RX_finished or RX_timeout, read data buffer if any, set radio state to '''RX_FINISHED2'''
 , kill radio
-
- 
 | 
 Start radio
 to singleRX with RX2 param. set radio state to '''RX_ON'''
-
- 
 |-
 | 
 ''We
 assume that no packet was received during RX1 , state goes to RX2''
-
- 
 |-
 | 
 App calls LoRaWAN_process() and
-
- 
 state=='''RX2'''
-
- 
 Radio_state
 = '''RX_FINISHED2'''
-
- 
 | 
 If packet
 received go to '''processDL'''
-
- 
 Else
-
- 
 Got to '''updateMAC'''
-
-  
 | 
 Nothing
-
- 
 | 
 nothing
-
- 
 |-
 | 
 ''We
 assume that a packet was received during RX2 , state goes to processDL''
-
- 
 |-
 | 
 App calls LoRaWAN_process() and state=='''processDL'''
-
- 
 | 
 Check
 devAddr, check FCount, verify MIC , parse, decrypt.
-
- 
 State =&gt;
 '''updateMAC'''
-
- 
 | 
 Nothing
-
- 
 | 
 Nothing
-
- 
 |-
 | 
 App calls LoRaWAN_process() and state=='''updateMAC'''
-
- 
 | 
 Process MAC
 commands
-
- 
 If a frame
 must be transmitted (MAC reply or NbTrans&gt;1)
-
- 
 State =&gt;
 '''txWAIT'''
-
- 
 Else
-
- 
  State
 =&gt; '''idle'''
-
- 
 | 
 Nothing
-
- 
 | 
 Nothing
-
- 
 |-
 | 
 ''We assume that the frame must be
 retransmitted , state is txWAIT''
-
- 
 |-
 | 
 App calls LoRaWAN_process() and state=='''txWAIT'''
-
- 
 | 
 If wait
 time not elapsed then state unchanged
-
- 
 Else
-
- 
 Call send()
-
-  
 | 
 Nothing
-
- 
 | 
 Nothing
-
- 
 |} 
 Table 7
-
- 
 == classC state machine ==
- 
 [[Image:image003.png]]
-
- 
 In classC the former classA states '''processDL''' and '''updateMAC'''
 states are merged into the '''classC''' state. This is because in classC
 downlinks have to be processed as soon as they are received. In the '''classC'''
@@ -1761,181 +968,98 @@ at any time so that the user can still perform periodic real time operations in
 the background. We also have to keep in mind that the LoRaWAN_process()
 function might be interrupted at any time by the radioISR routine when a packet
 is received.
-
  <br>   
 '''Typical class C continuous receive + transmit + RX1
 process steps'''
-
-                                    
 {| border="1"
 |-
 | 
 '''Event triggering the change'''
-
- 
 | 
 '''LoRaWAN-process() operations
 executed when called'''
-
- 
 | 
 '''ISR_radio'''
-
- 
 '''Instruction executed when a radio
 IRQ is received'''
-
- 
 | 
 '''ISR_timer'''
-
- 
 '''Instruction executed when the
 LoRaWAN timer IRQ is received'''
-
- 
 |-
 | 
 Default '''classC''' state
-
- 
 App calls lorawan_process() periodically
-
- 
 | 
 Fetch packets from packet buffer (check if rxpacket_counter
 changes).
-
- 
 Process them, MIC , decrypt , process MAC commands. If
 MAC reply or ACK reply or NbTrans&gt;1 and delay has elapsed call  send()
-
-  
 | 
 On RX_finished , read data buffer, increment
 rxpacket_counter, reset radioIRQ, set radio state to '''RX2CONT'''
-
- 
 | 
 nothing
-
- 
 |-
 | 
 User or MAC layer calls send()
-
- 
 The send() function builds payload and put the radio
 in TX, sets ISR routines , state changes to '''Send'''
-
- 
 radio state to '''TX'''
-
- 
 | 
 Fetch packets from packet buffer (check if
 rxpacket_counter changes).
-
- 
 Process them, MIC , decrypt , process MAC commands
 (*)
-
- 
 | 
 If radio state== '''TX'''
-
- 
 On TX_finished , timestamp, set radio state to '''RX2'''
 , put radio in continuousRX on RX2 param.
-
-  
 If radio state== '''RX2'''
-
- 
 On RX_finished , read data buffer if any, reset radio
 IRQ
-
- 
 | 
 nothing
-
- 
 |-
 | 
 App calls LoRaWAN_process() and state='''Send'''  and
-
- 
 Radio_state = '''RX2'''
-
- 
 | 
 State =&gt; '''RX1'''
-
- 
 Sets timer for RX1 start
-
- 
 Sets timerISR code, sets radioISR
 code
-
- 
 | 
 If radio state== '''RX2'''
-
- 
 On RX_finished , read data buffer if any, reset radio
 IRQ
-
-  
 If radio state== '''RX1'''
-
- 
 On RX_finished or RX_timeout, read data buffer if
 any, set radio state to '''RX2CONT. '''Put radio in continuousRX on RX2
 param.
-
- 
- 
-
- 
 | 
 Switch radio to singleRX with RX1 param. set radio
 state to '''RX1'''
-
- 
 |-
 | 
 App calls LoRaWAN_process() and state='''RX1''' and
-
- 
 Radio_state = '''RX2CONT'''
-
- 
 | 
 State =&gt; '''classC'''
-
-  
 | 
 On RX_finished , read data buffer, increment
 rxpacket_counter, reset radioIRQ, set radio state to '''RX2CONT'''
-
- 
 |  
 |-
 | 
 ''Packets
 eventually received during the RX1 slot are processed when state goes back to
 '''classC'''''
-
- 
 ''(*) MAC
 commands or confirmed frames received in the '''Send''' state (during the
 RX2 slot immediately following the TX) are processed and the answer is
 buffered but the send() is not called. The MAC first have to go back to the
 classC default state before send() can be called again. ''
-
- 
 |} 
 Table 8
-
-    
+</div>  
