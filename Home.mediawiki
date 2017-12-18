@@ -1,13 +1,15 @@
-welcome to the mini-mouse stack wiki !
-
-                          <br>  
+                  
+<div  class="WordSection1">        <br> 
+<div  style="mso-element:para-border-div;border:none;border-bottom:solid #4F81BD 1.0pt;
+padding:0cm 0cm 4.0pt 0cm"> 
 LoRaWAN
 mini-mouse
 
  
  Specification
 
-  
+ 
+</div> 
 Nicolas
 Sornin
 
@@ -1994,4 +1996,5 @@ default state before send() can be called again. ''
 |} 
 Table 8
 
-     
+  
+</div>   
