@@ -70,9 +70,10 @@ The timing (the opening time and the duration) of the receive windows is of capi
 The timing is driven by 2 parameters set at compile time:
 * XTALerror : gives in ppm the maximum frequency error of the RTC oscillator (not the radio XTAL !!!). For example if the platform uses a 32.768kHz watch crystal for its time base with +/- 100ppm frequency error , then XTALerror=100. If the platform uses the MCU internal RC oscillator , then the error is more in the 1% range hence XTALerror=10000.  
 * Delay : The absolute delay in mSec between the wake-up timer event and the moment the radio actually is ready to start receiving.This delay is platform specific and is a function of the SPI speed, the MCU clock frequency, the MCU wake-up time,...  
+  
 Based on those 2 parameters, the datarate of the expected downlink and the delay between TX and RX (RX1Delay), MM computes when and how long to turn-on the radio to be sure that the radio is on when the downlink preamble is received.    
-The _Delay _parameter must be calibrated once for all on a given platform. This may be done with a scope or logic analyser to measure the delay between the MCU wake-up instant and the end of the SPI transactions turning on the radio.  
-The _XTALerror _parameter must be set according to the time base used to clock the MCU RTC&Timer. __XTALerror __should be set to the smallest possible value as this parameter as a direct impact on the receive current of the device. Doubling the parameter results in RX windows twice as long and therefore doubles the RX energy.  
+The _Delay_ parameter must be calibrated once for all on a given platform. This may be done with a scope or logic analyser to measure the delay between the MCU wake-up instant and the end of the SPI transactions turning on the radio.  
+The _XTALerror_ parameter must be set according to the time base used to clock the MCU RTC&Timer. _XTALerror_ should be set to the smallest possible value as this parameter as a direct impact on the receive current of the device. Doubling the parameter results in RX windows twice as long and therefore doubles the RX energy.  
  
  
 
