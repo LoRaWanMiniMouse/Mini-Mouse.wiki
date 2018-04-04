@@ -31,3 +31,8 @@ This routine is un-interruptible, meaning that if a user’s IRQ is triggered du
 This routine is called when the dedicated MAC timer trigs. The code executed depends on the state of the radio and the state of the MAC as set by the lorawan_process() function.
 This routine is as short as possible and shall never take the MCU for more than a milli-second.
 This routine is un-interruptible, meaning that if a user’s IRQ is triggered during the execution of this routine, it will have to wait the end of the routine to be processed.
+
+This architecture allows the user to perform timing critical operations in its application (example: read a sensor every 50mSec precisely) while running the MM stack on the same MCU. In that case the user must take care to call the LoRaWAN_process() only when there is sufficient time available before the next sensor acquisition. This can be achieved very simply by calling the LoRaWAN_process() function only immediately after a sensor reading. The radioISR and timingISR functions take a lot less than a mSec to return on a typical ARM platform and should have a minimal impact on the application timing (will delay the sensor reading operation by at most 1mSec in the worst case).
+
+***
+
