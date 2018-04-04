@@ -7,9 +7,13 @@ Nevertheless, it is still possible to bypass mbed libraries and to create a dedi
 
 ## Requirements
 Installing Mbed CLI
-You can get the latest stable version of Mbed CLI through pip by running:
-`$ git clone https://github.com/ARMmbed/mbed-cli`
-$ python setup.py install
+You can get the latest stable version of Mbed CLI through pip by running or by cloning the development repository: 
+#### `$ git clone https://github.com/ARMmbed/mbed-cli`
+#### `$ python setup.py install`
+## Installing Arm-gcc
+#### `$ apt-get install gcc-arm-none-eabi`
+You can set the arm compiler location via (suppose location is "usr/bin" ) :
+#### `$ mbed config -G ARM_PATH "/usr/bin"`
 $ mkdir MiniMouse
 $ cd MiniMouse
 $ git clone https://github.com/LoRaWanMiniMouse/Mini-Mouse.git
