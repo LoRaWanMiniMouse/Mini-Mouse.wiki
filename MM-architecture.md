@@ -75,5 +75,11 @@ Based on those 2 parameters, the datarate of the expected downlink and the delay
 The _Delay_ parameter must be calibrated once for all on a given platform. This may be done with a scope or logic analyser to measure the delay between the MCU wake-up instant and the end of the SPI transactions turning on the radio.  
 The _XTALerror_ parameter must be set according to the time base used to clock the MCU RTC&Timer. _XTALerror_ should be set to the smallest possible value as this parameter as a direct impact on the receive current of the device. Doubling the parameter results in RX windows twice as long and therefore doubles the RX energy.  
  
- 
+***
+
+## MM Class A state machine
+
+***
+
+## MM Class C state machine 
 
