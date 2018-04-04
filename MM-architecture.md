@@ -61,3 +61,4 @@ The default size recommended is 512 bytes.
 If the application is designed in a way such that LoRaWAN_process() is called every time the radioISR routine has fetched a packet then the buffer only needs to contain a single frame.
 If a packet is received but there is not enough space in the buffer then the radioISR routine shall set a rx_buffer_overflow flag. All further frames received are discarded until the buffer can be emptied by the LoRaWAN_process. The LoRaWAN_process() shall unset the flag during its next call. This flag is just a notification to the application than the buffer is maybe too small or that the lorawan_process() is not called frequently enough.
 
+When a received frame has been successfully processed by LoRaWAN_process() and if this frame contains application payload, it is finally made available to the application.
