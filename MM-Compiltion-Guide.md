@@ -1,6 +1,14 @@
+# Compilation Guide 
+
+This guide will describe how to install the MM stack by compiling from this source repository
+## Introduction 
+The easiest way to start with MM stack is to used the mbed framework. This guide will detail this part. 
+Nevertheless, it is still possible to bypass mbed libraries and to create a dedicated project without mbed dependencies. We will describe it in a future document.
+
+## Requirements
 Installing Mbed CLI
 You can get the latest stable version of Mbed CLI through pip by running:
-$ git clone https://github.com/ARMmbed/mbed-cli
+`$ git clone https://github.com/ARMmbed/mbed-cli`
 $ python setup.py install
 $ mkdir MiniMouse
 $ cd MiniMouse
