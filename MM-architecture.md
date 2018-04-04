@@ -1,6 +1,4 @@
-**MM architecture**
 
-***
 
 This page describes the architecture of the MM stack, the various processes running, the stack main state machine and the way timing critical and non-timing critical operations are handled.
 
