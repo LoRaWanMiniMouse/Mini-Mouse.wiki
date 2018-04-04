@@ -16,9 +16,12 @@ Radio directory contains the definition of the Radio Classes
 Example to create an object sx1276 : 
 ##### `SX1276 RadioUser( LORA_SPI_MOSI, LORA_SPI_MISO, LORA_SPI_SCLK, LORA_CS, LORA_RESET );`
 ## Link Radio to lorawanObject : 
-MM implementation use C++ template class. At the declaration of a lorawan object user have to give as template parameter the radio type ( in our example SX1276 ) and as parameter of the constructor the radio object itself.   
+MM implementation uses C++ template class. At the declaration of a lorawan object user have to give as template parameter the radio type ( in our example SX1276 ) and as parameter of the constructor the radio object itself.   
 ##### `LoraWanObject<LoraRegionsEU,SX1276> Lp( LoraWanKeys,&RadioUser,USERFLASHADRESS);`  
 
+##  Region Settings
+Up to now only EU868 region is supported by MM. But MM is written to easily integrate new region.
+The region parameter type is also a template parameter of the lorawan object (example above).  
 
 
 
