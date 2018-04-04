@@ -10,20 +10,24 @@ Installing Mbed CLI
 You can get the latest stable version of Mbed CLI through pip by running or by cloning the development repository: 
 #### `$ git clone https://github.com/ARMmbed/mbed-cli`
 #### `$ python setup.py install`
-## Installing Arm-gcc
+Installing Arm-gcc
 #### `$ apt-get install gcc-arm-none-eabi`
 You can set the arm compiler location via (suppose location is "usr/bin" ) :
 #### `$ mbed config -G ARM_PATH "/usr/bin"`
-$ mkdir MiniMouse
-$ cd MiniMouse
-$ git clone https://github.com/LoRaWanMiniMouse/Mini-Mouse.git
-$ cd Mini-Mouse/
-optional switch branch
-$ git checkout dev
 
-$ mbed new Mini-Mouse/
-$ mbed compile -c -t GCC_ARM -m NUCLEO_L476RG --source MinimouseSrc/ --source radio/ --source UserCode/ --source mbed-os  --profile mbed-os/tools/profiles/release.json
+## Getting the source code 
+#### `$ git clone https://github.com/LoRaWanMiniMouse/Mini-Mouse.git`
 
-$ cp ./BUILD/NUCLEO_L476RG/GCC_ARM/MinimouseSrc.bin /media/****/NODE_L476RG/.
+## Compiling the program
+Before to compile we have to import mbed-os libraries
+#### `$ mbed new Mini-Mouse/`
+At this point we are ready to compile the code , we have to choose a target. MM uses a very simple hardware abstraction layer and can be simply ported to any platform but the source code is written for a NUCLEO_L476RG platform.
+A future doc will axplain how to ported a new platform.
+Compiling  :  
+#### `$ mbed compile -c -t GCC_ARM -m NUCLEO_L476RG --source MinimouseSrc/ --source radio/ --source UserCode/ --source mbed-os  --profile mbed-os/tools/profiles/release.json`
+
+Downloading Code into the Nucleo Board 
+Plug your usb nucleo boardand copy the genrated .bin into the nucleo board
+#### `$ cp ./BUILD/NUCLEO_L476RG/GCC_ARM/MinimouseSrc.bin /media/****/NODE_L476RG/.`
 
 
