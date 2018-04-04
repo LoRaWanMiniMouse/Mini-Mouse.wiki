@@ -36,4 +36,5 @@ link to the correct doxygen doc page
 ## MM-crypto interface
 describe the crypto abstraction layer and how to map it to software or hardware secure element.
 
+## Frequently Asked Questions
 
