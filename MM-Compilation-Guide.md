@@ -26,8 +26,8 @@ A future doc will axplain how to ported a new platform.
 Compiling  :  
 #### `$ mbed compile -c -t GCC_ARM -m NUCLEO_L476RG --source MinimouseSrc/ --source radio/ --source UserCode/ --source mbed-os  --profile mbed-os/tools/profiles/release.json`
 
-Downloading Code into the Nucleo Board 
-Plug your usb nucleo boardand copy the genrated .bin into the nucleo board
+## Downloading Code into the Nucleo Board 
+Plug your usb nucleo board and copy the generated .bin into the nucleo board
 #### `$ cp ./BUILD/NUCLEO_L476RG/GCC_ARM/MinimouseSrc.bin /media/****/NODE_L476RG/.`
 
 
