@@ -9,6 +9,7 @@ This page describes the architecture of the MM stack, the various processes runn
 The stack operation requires 3 main components:
 
 **The LoRaWAN_process() function**
+
 This function manages the state of the MAC and performs all the computation intensive (crypto) tasks of the MAC.
 This function must be called periodically by the user’s application whenever the state of the MAC is NOT idle. The function is not timing critical, can be called at any time and can be interrupted by any IRQ (including the user’s IRQ). The only requirement is that this function must be called at least once between the end of the transmission and the beginning of the RX1 slot and once between the RX1 and RX2 slot. Therefore when the stack is active (state different from idle) a call periodicity of roughly 500mSec is recommended. The function can be called as often as wanted and may be called as many times as the user wants. When the function has no work to perform it returns immediately. The simplest application code to send a packet would therefore look like this:
 
@@ -22,12 +23,12 @@ This function must be called periodically by the user’s application whenever t
 
 
 
-**The radioISR routine**
+**The radioISR routine**  
 This routine is called every time the radio produces an IRQ (rx_finished,tx_finished or time_out). The code executed depends on the state of the radio and the state of the MAC as set by the lorawan_process() function.
 This routine is as short as possible and shall never take the MCU for more than a milli-second. 
 This routine is un-interruptible, meaning that if a user’s IRQ is triggered during the execution of this routine, it will have to wait the end of the routine to be processed.
 
-**The timerISR routine**
+**The timerISR routine**  
 This routine is called when the dedicated MAC timer trigs. The code executed depends on the state of the radio and the state of the MAC as set by the lorawan_process() function.
 This routine is as short as possible and shall never take the MCU for more than a milli-second.
 This routine is un-interruptible, meaning that if a user’s IRQ is triggered during the execution of this routine, it will have to wait the end of the routine to be processed.
@@ -35,4 +36,29 @@ This routine is un-interruptible, meaning that if a user’s IRQ is triggered du
 This architecture allows the user to perform timing critical operations in its application (example: read a sensor every 50mSec precisely) while running the MM stack on the same MCU. In that case the user must take care to call the LoRaWAN_process() only when there is sufficient time available before the next sensor acquisition. This can be achieved very simply by calling the LoRaWAN_process() function only immediately after a sensor reading. The radioISR and timingISR functions take a lot less than a mSec to return on a typical ARM platform and should have a minimal impact on the application timing (will delay the sensor reading operation by at most 1mSec in the worst case).
 
 ***
+
+**Processing of the Received radio packets in the radioISR routine** 
+
+For both classA and classC modes of operation, the radio produces and IRQ when a packet is received.
+This IRQ is processed immediately by the radioISR() interrupt service routine.
+
+If the radio state is RX1,RX2 or RX2cont  this routine performs the following tasks:
+* Check the radio status (timeOut, CRC error, …..)
+* If a any packet was received then fetch the content of the radio data buffer
+* If the devAddr field of the fetched data matches the unicast or one of the multicast devAddr of the device then:  
+1. append it to the rx_buffer_fifo  
+2. increment the rx_packet_counter   
+* Reset radio IRQ
+
+The packets pushed into the rx_buffer_fifo memory buffer will be processed offline (outside the radioISR) by the LoRaWAN_process(). This is to reduce as much as possible the time spent in the RadioISR() routine.
+
+The memory allocated to the rx_buffer_fifo is a static parameter that can be configured by the user at compile time. This parameter is a function of many parameters:
+* The periodicity at which LoRaWAN_process() is called. (longer delays between calls mean that more packets may be received in between)
+* How many multicast address are used?
+* Does the network use DL traffic bursts?
+* How many bytes in a typical DL?
+
+The default size recommended is 512 bytes. 
+If the application is designed in a way such that LoRaWAN_process() is called every time the radioISR routine has fetched a packet then the buffer only needs to contain a single frame.
+If a packet is received but there is not enough space in the buffer then the radioISR routine shall set a rx_buffer_overflow flag. All further frames received are discarded until the buffer can be emptied by the LoRaWAN_process. The LoRaWAN_process() shall unset the flag during its next call. This flag is just a notification to the application than the buffer is maybe too small or that the lorawan_process() is not called frequently enough.
 
