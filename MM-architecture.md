@@ -49,7 +49,7 @@ If the radio state is RX1,RX2 or RX2cont  this routine performs the following ta
 2. increment the rx_packet_counter   
 * Reset radio IRQ
 
-The packets pushed into the rx_buffer_fifo memory buffer will be processed offline (outside the radioISR) by the LoRaWAN_process(). This is to reduce as much as possible the time spent in the RadioISR() routine.
+The packets pushed into the rx_buffer_fifo memory buffer will be processed (check frame counter value & MIC field, decrypt payload, eventually execute MAC commands present in the frame) offline (outside the radioISR) by the LoRaWAN_process(). This is to reduce as much as possible the time spent in the RadioISR() routine.
 
 The memory allocated to the rx_buffer_fifo is a static parameter that can be configured by the user at compile time. This parameter is a function of many parameters:
 * The periodicity at which LoRaWAN_process() is called. (longer delays between calls mean that more packets may be received in between)
