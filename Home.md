@@ -13,7 +13,9 @@ page to be created with list of items waiting to be developed
 * US915 region
 * class C
 * class B
-## MM architecture
+
+## [MM architecture](https://github.com/LoRaWanMiniMouse/Mini-Mouse/wiki/MM-architecture)
+
 page to be created explaining:
 * object hierarchy , main functions
 * state machine / operation of the stack
