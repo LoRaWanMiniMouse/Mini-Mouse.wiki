@@ -10,6 +10,8 @@ This page describes the architecture of the MM stack, the various processes runn
 * [MM Class A state machine](https://github.com/LoRaWanMiniMouse/Mini-Mouse/wiki/MM-architecture#mm-class-a-state-machine)
 * [MM state context backup & restore](https://github.com/LoRaWanMiniMouse/Mini-Mouse/wiki/MM-architecture#mm-state-context-backup--restore)
 * [MM Data rate & radio parameters selection](https://github.com/LoRaWanMiniMouse/Mini-Mouse/wiki/MM-architecture#mm-data-rate--radio-parameters-selection)
+* [Joining the network](https://github.com/LoRaWanMiniMouse/Mini-Mouse/wiki/MM-architecture#joining-the-network)  
+
 
 ***
 
