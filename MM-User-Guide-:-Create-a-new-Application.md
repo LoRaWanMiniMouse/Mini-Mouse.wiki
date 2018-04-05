@@ -24,7 +24,7 @@ MM implementation uses C++ template class. At the declaration of a lorawan objec
 LoraWanObject<LoraRegionsEU,SX1276> Lp( LoraWanKeys, &RadioUser, USERFLASHADRESS);
 ```
 The LoRaWanObeject constructor require to set 3 parameters :
-### 1. A structure with provisioning parameters : 
+### 1.Set structure with provisioning parameters : 
 ```c++
 typedef struct sLoRaWanKeys {
     
@@ -47,10 +47,10 @@ Set the provisioning mode :
         APB_DEVICE,
     }eDeviceTypeOTA_APB; 
 
-### 2. A reference to the radio object : 
+### 2. Reference the radio object : 
 in this example : `ŔadioUser`
 
-### 3. Flash/EEPROM address :
+### 3. Set Flash/EEPROM address :
 MM store its LoRaWan context into the flash/eeprom in case of reset/power off. The user have to set the flash address.
 In our case : `USERFLASHADRESS`.
 Note : the size of the context in region dependent (number of channels). All LoRaWan parameters save in flash are contained in the structure define in the [LoraMacDataStoreInFlash.h](https://github.com/LoRaWanMiniMouse/Mini-Mouse/blob/dev/MinimouseSrc/LoraMacDataStoreInFlash.h)   
@@ -98,7 +98,7 @@ struct sBackUpFlash
     uint32_t     CrcLow;    
 } ;
 ```
-## How to Set Board Parameters :
+## Set Board Parameters :
 In [UserDefine.h](https://github.com/LoRaWanMiniMouse/Mini-Mouse/blob/dev/UserCode/UserDefine.h), user have to set some parameters board/application dependent.
 
 1. Set Uart pins and activate debug trace :
@@ -128,3 +128,9 @@ Set the parameter `CRYSTAL_ERROR` with the value of XTALerror * 1000 (set 10 for
 #define FLASH_UPDATE_PERIOD 256 // The Lorawan context is stored in memory with a period equal to FLASH_UPDATE_PERIOD packets transmitted
 ```
 This parameters is dependent of the life cycle duration of the mcu memory, typically  10000 cycles for flash and 100000 for eeprom.
+5. Set Pa Boost Pin:
+For sx127x radio , user can configure output Tx on Pa Boost pin (to achieve 20 dbm)
+```c++
+#define PA_BOOST_CONNECTED 1 //  Set to 1 to select Pa_boost outpin pin on the sx127x 
+```
+
