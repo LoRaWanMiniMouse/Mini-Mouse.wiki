@@ -70,8 +70,9 @@ void TxDataRateToSfBw                  ( uint8_t dataRate );
 void Rx2DataRateToSfBw                 ( uint8_t dataRate );
 ```
 # Well Done, Ready for testing!
-Just declare a new object in the main with the new class as template parameter
+Just declare a new object in the main with the new class as template parameter and keep the same application code !
 ```c++
 LoraWanObject<LoraRegionsxx,SX1276> Lp( LoraWanKeys,&RadioUser,USERFLASHADRESS); 
 ```
+
  
