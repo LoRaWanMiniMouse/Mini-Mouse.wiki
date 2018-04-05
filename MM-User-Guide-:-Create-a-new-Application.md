@@ -17,14 +17,30 @@ Example to create an object sx1276 :
 the [UserDefine.h](https://github.com/LoRaWanMiniMouse/Mini-Mouse/blob/dev/UserCode/UserDefine.h) file contains the pin declarations. Have to be set by the user according it board implementation.
 
 ## How to Create a LoRaWanObject :
-MM implementation uses C++ template class. At the declaration of a lorawan object user have to give as template parameter the radio type ( in our example SX1276 ) and as parameter of the constructor the radio object itself.   
+MM implementation uses C++ template class. At the declaration of a lorawan object user have to give as template parameter the radio type and the Region type, on the following example region Europe et radio sx1276.   
 ##### `LoraWanObject<LoraRegionsEU,SX1276> Lp( LoraWanKeys,&RadioUser,USERFLASHADRESS);`  
 
-##  Region Settings
-Up to now only EU868 region is supported by MM. But MM is written to easily integrate new region.
-The region parameter type is also a template parameter of the lorawan object (example above).  
+The LoRaWanObeject constructor require to set 3 parameters :
+1. A structure with provisioning parameters : `/********************************************************************************/`
+`/*                         LORAWAN KEYS                                         */`
+`/********************************************************************************/`
+`typedef struct sLoRaWanKeys {`
+    
+    `uint8_t *              LoRaMacNwkSKey;`
+    `uint8_t *              LoRaMacAppSKey;`
+    `uint8_t *              LoRaMacAppKey;`
+    `uint8_t *              AppEui;`
+    `uint8_t *              DevEui;    `
+    `uint32_t               LoRaDevAddr ;`
+    `eDeviceTypeOTA_APB     OtaDevice;`
+`}sLoRaWanKeys;`
 
-## LoraWan parameters
-
+LoRaMacNwkSKey,LoRaMacAppSKey,LoRaDevAddr are required only in APB mode.
+AppEUI,DevEUI,LoRaMacAppKey are required only in OTA mode.
+Set the provisioning mode : 
+`typedef enum {`
+    `OTA_DEVICE,`
+    `APB_DEVICE,`
+`}eDeviceTypeOTA_APB; `
 
 
