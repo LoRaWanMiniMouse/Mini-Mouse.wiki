@@ -13,13 +13,16 @@ For more details about the main files given in example in this MM stack, read th
 Both sx1276, SX1261 radio are yet supported by MM. 
 Radio directory contains the definition of the Radio Classes
 Example to create an object sx1276 : 
-##### `SX1276 RadioUser( LORA_SPI_MOSI, LORA_SPI_MISO, LORA_SPI_SCLK, LORA_CS, LORA_RESET );`
+```c++ 
+SX1276 RadioUser( LORA_SPI_MOSI, LORA_SPI_MISO, LORA_SPI_SCLK, LORA_CS, LORA_RESET );
+```
 the [UserDefine.h](https://github.com/LoRaWanMiniMouse/Mini-Mouse/blob/dev/UserCode/UserDefine.h) file contains the pin declarations. Have to be set by the user according it board implementation.
 
 ## How to Create a LoRaWanObject :
 MM implementation uses C++ template class. At the declaration of a lorawan object user have to give as template parameter the radio type and the Region type, on the following example region Europe et radio sx1276.   
-##### `LoraWanObject<LoraRegionsEU,SX1276> Lp( LoraWanKeys,&RadioUser,USERFLASHADRESS);`  
-
+```c++ 
+LoraWanObject<LoraRegionsEU,SX1276> Lp( LoraWanKeys,&RadioUser,USERFLASHADRESS);
+```
 The LoRaWanObeject constructor require to set 3 parameters :
 1. A structure with provisioning parameters : 
 ```c++
@@ -43,5 +46,5 @@ Set the provisioning mode :
         OTA_DEVICE,
         APB_DEVICE,
     }eDeviceTypeOTA_APB; 
-ti toto
+
 
