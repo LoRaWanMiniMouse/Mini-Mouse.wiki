@@ -143,3 +143,20 @@ Therefore to really restart a device from scratch, the user must first erase the
 ClassC is still experimental in MM.
 
 ![classC](https://github.com/LoRaWanMiniMouse/Mini-Mouse/blob/dev/Doc_Images/classCstate.JPG)
+
+***
+
+## MM Data rate & radio parameters selection
+
+MM manages the LoRa data rate very differently than previous stacks. We have selected the MM data rate management strategy based on many consistent field observations than a distribution of DR very often outperforms using a single fixed DR. This is because depending on the radio environment the optimal data rate is not necessarily the lowest DR/longest range. For example, if the radio link performance is limited by interference (lots of bursty interferer in the same band) then increasing the DR will improve the performance, and lowering DR to extend the range may completely break the link. The best remedy to this is to have a statistical approach and used a statistical distribution of DR. For example the device may use 10% of SF12, 10% SF11, 30% SF10, ... 
+Therefore we have decided to embed this principle directly in the stack and to abstract it from the application. When using MM the application can select between 4 data rate strategies.
+1. Static : Radio parameters are managed by the network (strongly recommended for static / rarely moving objects)
+2. Mobile LongRange: the device uses a built-in distribution of DR geared toward long range link at the expense of power
+3. Mobile LowPower: the device uses a built-in distri of DR geared toward faster DR , therefore shorter range but lower power
+4. Custom : the user can define its own DR distribution
+
+The DR distribution used are region specific. The application can dynamically switch from one strategy to another in operation.  
+In the "static" strategy, all radio parameters (frequencies , NbTrans, power, SF) are entirely managed by the network back-end. This provides the best possible trade-off between link reliability and power consumption. This mode also lets the network provision new channels in the device and enable/disable channels based on local radio conditions. This strategy is **highly** recommended for all static or devices that have a way to know they are moving/static. This strategy should be systematically used whenever the device has a way (accelerometer) to detect it is static. For example an asset tracking device might use Mobile LongRange when it is moving and revert to Static when static for more than 15minutes.
+For strategies 2-3-4 the application can select the number of time an uplink is re-transmitted (the default value is 3).
+The application can modify the DR distribution of the "custom" mode. This possibility may be used to allow remote configuration of the DR distribution from the Application Server.
+ 
