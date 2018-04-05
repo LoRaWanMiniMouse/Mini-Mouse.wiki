@@ -78,8 +78,41 @@ The _XTALerror_ parameter must be set according to the time base used to clock t
 ***
 
 ## MM Class A state machine
+The MM stack has 8 possible states:
+
+1. Error / The stack encountered a fatal error , the application must reset the device
+2. Idle  / The stack has no further operation to run , the application may go long deep-sleep
+3. Send  / The stack is transmitting
+4. RX1   / The stack has scheduled the RX1 slot
+5. RX2   / The stack has scheduled the RX2 slot
+6. processDL  / The stack is processing a received frame 
+7. UpdateMACstate  / The stack is updating the MAC state (answering MAC commands, ..)
+8. txWait     / The stack is waiting to transmit a MAC answer or to re-transmit an uplink
+
+Additionally MM keeps track of the radio state using 4 possible states:
+1. TX / the radio is currently transmitting
+2. TX_FINISHED  / The radio has finished transmitting, TX_FINISHED IRQ was received
+3. RX_FINISHED1 / The radio has finished RX1 slot , either time_out or rx_finished IRQ have been received
+4. RX_FINISHED2 / The radio has finished RX2 slot , either time_out or rx_finished IRQ have been received
+
+
+![classA](https://github.com/LoRaWanMiniMouse/Mini-Mouse/blob/dev/Doc_Images/classAstate.JPG)
+The following table summarizes a typical class A transmit followed by RX slots.
+
+| Event triggering the change | LoRaWAN-process() operations executed when called | radioISR operations executed when radio IRQ received | TimerISR operations executed when timer IRQ received |
+| --- | --- | --- | --- |
+Default state **Idle **| Never called , or return immediately without doing anything | Nothing | Nothing
+User or stack calls send(), send() function builds payload and put the radio in TX, sets radioISR routine, MMstate= **Send**, radio_state=TX | returns immediately without doing anything | On radio TX_finished IRQ, timestamps, set radio_state=TX_FINISHED, kill radio | Nothing
+
+App calls LoRaWAN_process() and MM_state==Send and Radio_state==TX_FINISHED | MM_state=>RX1, schedules timer for RX1 start, configures timerISR&radioISR code | On RX_finished or RX_timeout , read data buffer if any, set radio_state=RX_FINISHED1, kill radio | Start radio with RX1 params. set radio state to RX_ON
+
+App calls LoRaWAN_process() and MM_state==RX1 and Radio_state==RX_FINISHED1 | If packet received MM_state=processDL Else MM_state=RX2, schedule timer for RX2 start, configures timerISR&radioISR code | On RX_finished or RX_timeout, read data buffer if any, set radio_state=RX_FINISHED2 , kill radio | Start radio with RX2 param. set radio_state=RX_ON
+
+
+
+
 
 ***
 
 ## MM Class C state machine 
-
+![classC](https://github.com/LoRaWanMiniMouse/Mini-Mouse/blob/dev/Doc_Images/classCstate.JPG)
