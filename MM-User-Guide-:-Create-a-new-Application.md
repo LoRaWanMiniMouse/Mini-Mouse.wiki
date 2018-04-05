@@ -76,7 +76,7 @@ struct sBackUpFlash
     uint8_t      MacMinDataRateChannel [16];
     uint8_t      MacMaxDataRateChannel [16];
     uint8_t      MacChannelIndexEnabled [16];
-    uint16_t     MacChannelMask; //@notereview supprimer
+    uint16_t     MacChannelMask; //
     /********************************************/
     /*   Update by RXTimingSetupReq command     */
     /********************************************/
@@ -129,6 +129,7 @@ Set the parameter `CRYSTAL_ERROR` with the value of XTALerror * 1000 (set 10 for
 This parameters is dependent of the life cycle duration of the mcu memory, typically  10000 cycles for flash and 100000 for eeprom.
 
 5. Set Pa Boost Pin:
+
 For sx127x radio , user can configure output Tx on Pa Boost pin (to achieve 20 dbm)
 ```c++
 #define PA_BOOST_CONNECTED 1 //  Set to 1 to select Pa_boost outpin pin on the sx127x 
