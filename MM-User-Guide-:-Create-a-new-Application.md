@@ -111,7 +111,7 @@ In [UserDefine.h](https://github.com/LoRaWanMiniMouse/Mini-Mouse/blob/dev/UserCo
 ```c++
 #define LOW_POWER_MODE 0      // set to 1 to activate sleep mode , set to 0 to replace by wait functions (easier in debug mode) 
 ```
-2. Configure Rx windows delay and Rx windows wide :
+2. Configure Rx windows delay and Rx windows width :
 Due to some board with bad low speed clock accuracy, MM manage the duration of the rx windows opening.
 Mcu also introduce a delay to program the rx windows timer.
 To set and fine tune this parameters read  (INSERT LINK TO DOC) .
