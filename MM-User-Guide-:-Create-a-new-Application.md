@@ -47,7 +47,9 @@ Set the provisioning mode :
     }eDeviceTypeOTA_APB; 
 
 ### 2. Reference the radio object : 
-in this example : `ŔadioUser`
+With the MM implementation , it is very simple to reuse the radio for other task than LoraWan stack (for more details referred to [CrazyMain](https://github.com/LoRaWanMiniMouse/Mini-Mouse/blob/dev/UserCode/CraZyMain.cpp).)
+So it is convenient  to declare an object radio in stand alone, to link this objet to the LoRaWanObject, just pass it adress as paramater of the LoRaWanObject constructor.  
+in this example : `&ŔadioUser`
 
 ### 3. Set Flash/EEPROM address :
 MM store its LoRaWan context into the flash/eeprom in case of reset/power off. The user have to set the flash address.
