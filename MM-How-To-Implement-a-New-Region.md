@@ -69,3 +69,9 @@ Contributor have to implement the following methods :
 void TxDataRateToSfBw                  ( uint8_t dataRate );
 void Rx2DataRateToSfBw                 ( uint8_t dataRate );
 ```
+# Well Done, Ready for testing!
+Just declare a new object in the main with the new class as template parameter
+```c++
+LoraWanObject<LoraRegionsxx,SX1276> Lp( LoraWanKeys,&RadioUser,USERFLASHADRESS); 
+```
+ 
