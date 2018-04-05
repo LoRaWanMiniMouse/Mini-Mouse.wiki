@@ -6,7 +6,7 @@ This page describes the architecture of the MM stack, the various processes runn
 
 The stack operation requires 3 main components:
 
-**The LoRaWAN_process() function**
+## The LoRaWAN_process() function
 
 This function manages the state of the MAC and performs all the computation intensive (crypto) tasks of the MAC.
 This function must be called periodically by the user’s application whenever the state of the MAC is NOT idle. The function is not timing critical, can be called at any time and can be interrupted by any IRQ (including the user’s IRQ). The only requirement is that this function must be called at least once between the end of the transmission and the beginning of the RX1 slot and once between the RX1 and RX2 slot. Therefore when the stack is active (state different from idle) a call periodicity of roughly 500mSec is recommended. The function can be called as often as wanted and may be called as many times as the user wants. When the function has no work to perform it returns immediately. On the other hand if the function needs to encrypt/decrypt a packet and that the cryptography is performed entirely in software (no AES hardware) the function might take several mSec before returning.  
@@ -22,12 +22,12 @@ This function must be called periodically by the user’s application whenever t
 
 
 
-**The radioISR routine**  
+## The radioISR routine 
 This routine is called every time the radio produces an IRQ (rx_finished,tx_finished or time_out). The code executed depends on the state of the radio and the state of the MAC as set by the lorawan_process() function.
 This routine is as short as possible and shall never take the MCU for more than a milli-second. 
 This routine is un-interruptible, meaning that if a user’s IRQ is triggered during the execution of this routine, it will have to wait the end of the routine to be processed.
 
-**The timerISR routine**  
+## The timerISR routine  
 This routine is called when the dedicated MAC timer trigs. The code executed depends on the state of the radio and the state of the MAC as set by the lorawan_process() function.
 This routine is as short as possible and shall never take the MCU for more than a milli-second.
 This routine is un-interruptible, meaning that if a user’s IRQ is triggered during the execution of this routine, it will have to wait the end of the routine to be processed.
@@ -36,7 +36,7 @@ This architecture allows the user to perform timing critical operations in its a
 
 ***
 
-**Processing of the Received radio packets in the radioISR routine** 
+## Processing of the Received radio packets in the radioISR routine
 
 For both classA and classC modes of operation, the radio produces and IRQ when a packet is received.
 This IRQ is processed immediately by the radioISR() interrupt service routine.
@@ -65,7 +65,7 @@ When a received frame has been successfully processed by LoRaWAN_process() and i
 
 ***
 
-**RX windows timing**  
+## RX windows timing    
 The timing (the opening time and the duration) of the receive windows is of capital importance to correctly receive downlinks. This section describes the process followed by MM to compute the RX1 & RX2 windows timing.
 The timing is driven by 2 parameters set at compile time:
 * XTALerror : gives in ppm the maximum frequency error of the RTC oscillator (not the radio XTAL !!!). For example if the platform uses a 32.768kHz watch crystal for its time base with +/- 100ppm frequency error , then XTALerror=100. If the platform uses the MCU internal RC oscillator , then the error is more in the 1% range hence XTALerror=10000.  
