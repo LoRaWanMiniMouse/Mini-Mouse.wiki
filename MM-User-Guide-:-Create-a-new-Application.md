@@ -21,24 +21,27 @@ MM implementation uses C++ template class. At the declaration of a lorawan objec
 ##### `LoraWanObject<LoraRegionsEU,SX1276> Lp( LoraWanKeys,&RadioUser,USERFLASHADRESS);`  
 
 The LoRaWanObeject constructor require to set 3 parameters :
-1. A structure with provisioning parameters : <br/>
-`typedef struct sLoRaWanKeys {
-    uint8_t *              LoRaMacNwkSKey;<br/>
-    uint8_t *              LoRaMacAppSKey;<br/>
-    uint8_t *              LoRaMacAppKey;<br/>
-    uint8_t *              AppEui;<br/>
-    uint8_t *              DevEui; <br/>   
-    uint32_t               LoRaDevAddr ;<br/>
-    eDeviceTypeOTA_APB     OtaDevice;<br/>
-}sLoRaWanKeys;`<br/>
-
-
+1. A structure with provisioning parameters : 
+```c++
+typedef struct sLoRaWanKeys {
+    
+    uint8_t *              LoRaMacNwkSKey;
+    uint8_t *              LoRaMacAppSKey;
+    uint8_t *              LoRaMacAppKey;
+    uint8_t *              AppEui;
+    uint8_t *              DevEui;    
+    uint32_t               LoRaDevAddr ;
+    eDeviceTypeOTA_APB     OtaDevice;
+}sLoRaWanKeys;
+``` 
 LoRaMacNwkSKey,LoRaMacAppSKey,LoRaDevAddr are required only in APB mode.
 AppEUI,DevEUI,LoRaMacAppKey are required only in OTA mode.
 Set the provisioning mode : 
-`typedef enum {`
-    `OTA_DEVICE,`
-    `APB_DEVICE,`
-`}eDeviceTypeOTA_APB; `
 
+
+    typedef enum {
+        OTA_DEVICE,
+        APB_DEVICE,
+    }eDeviceTypeOTA_APB; 
+ti toto
 
