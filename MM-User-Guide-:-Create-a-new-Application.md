@@ -111,10 +111,13 @@ In [UserDefine.h](https://github.com/LoRaWanMiniMouse/Mini-Mouse/blob/dev/UserCo
 ```c++
 #define LOW_POWER_MODE 0      // set to 1 to activate sleep mode , set to 0 to replace by wait functions (easier in debug mode) 
 ```
-2. Configure Rx windows delay and Rx windows width :
-Due to some board with bad low speed clock accuracy, MM manage the duration of the Rx windows opening.
-Mcu also introduce a delay to program the rx windows timer.
-To set and fine tune this parameters read  (INSERT LINK TO DOC) .
+2. Configure Rx windows timing:
+The timing (the opening time and the duration) of the receive windows is of capital importance to correctly receive downlinks. The timing is driven by 2 parameters set at compile time:
+
+    XTALerror : gives in ppm the maximum frequency error of the RTC oscillator (not the radio XTAL !!!). For example if the platform uses a 32.768kHz watch crystal for its time base with +/- 100ppm frequency error , then XTALerror=100. If the platform uses the MCU internal RC oscillator , then the error is more in the 1% range hence XTALerror=10000.
+    BOARD_DELAY_RX_SETTING_MS : The absolute delay in mSec between the wake-up timer event and the moment the radio actually is ready to start receiving.This delay is platform specific and is a function of the SPI speed, the MCU clock frequency, the MCU wake-up time,...
+Set the parameter `CRYSTAL_ERROR` with the value of XTALerror * 1000 (set 10 for internal rc oscillator)
+ 
 ```c++
 #define CRYSTAL_ERROR             3 // Crystal error of the MCU to fine adjust the Rx window for lorawan ( ex: set 3² for a crystal error = 0.3%)
 #define BOARD_DELAY_RX_SETTING_MS 4 // Delay introduce by the mcu Have to fine tune to adjust the window Rx for LoRaWan
