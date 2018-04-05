@@ -123,3 +123,8 @@ XTALerror : gives in ppm the maximum frequency error of the RTC oscillator (not 
 BOARD_DELAY_RX_SETTING_MS : The absolute delay in mSec between the wake-up timer event and the moment the radio actually is ready to start receiving.This delay is platform specific and is a function of the SPI speed, the MCU clock frequency, the MCU wake-up time,...
 Set the parameter `CRYSTAL_ERROR` with the value of XTALerror * 1000 (set 10 for internal rc oscillator)
  
+4. Configure Flash Update Period :
+```c++
+#define FLASH_UPDATE_PERIOD 256 // The Lorawan context is stored in memory with a period equal to FLASH_UPDATE_PERIOD packets transmitted
+```
+This parameters is dependent of the life cycle duration of the mcu memory, typically  10000 cycles for flash and 100000 for eeprom.
