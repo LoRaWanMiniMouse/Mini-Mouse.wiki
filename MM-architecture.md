@@ -111,14 +111,33 @@ App calls LoRaWAN_process() and state==processDL | Check devAddr, check FCount, 
 App calls LoRaWAN_process() and state==updateMAC | Process MAC commands, if a frame must be transmitted (MAC reply or NbTrans>1) State = txWAIT else MM_State = idle | Nothing | Nothing
 App calls LoRaWAN_process() and MM_state==txWAIT | If wait time not elapsed then state unchanged else MM_state=send | 	Nothing | Nothing
 
+The MM stack may jump to the _error_ state if it spends more than 120sec without going back to _idle_ state. (this can happen if radio IRQ is not received for example).
+When that happens the application may store in NVM its context and then MUST reset the device. There is no possibility to reset only the stack. In the process of resetting the device, the radio will also be reset to a known state.
 
+***
 
+## MM state context backup & restore
 
+MM autonomously (every X packets, X being configurable) backups its entire contexts to FLASH. The context contains:
+* The current frame counters
+* the devAddr
+* keys
+* list of channels
+* list of channel currently being used
+* data rate , nbTrans, power,..
 
+That context is protected by a CRC32 field.
+When the MM stack is started, it first checks whether or not a valid context (based on the CRC32) is present in Flash memory. This is done through a call to Lp.RestoreContext( ).
+* If YES, MM restarts form that context, therefore does not go through the Join procedure again, there is no service interruption perceived by the network. 
+* If NO, MM restarts from the default factory state, and may have to join the network again.
 
+Therefore to really restart a device from scratch, the user must first erase the MM context in FLASH then restart the device. MM maintains a counter ( _Lp.GetNbOfReset()_ ) counting the number of time it restarted from FLASH context. This allows to keep track of the number of times a device has actually gone through reset.
 
 
 ***
 
 ## MM Class C state machine 
+
+ClassC is still experimental in MM.
+
 ![classC](https://github.com/LoRaWanMiniMouse/Mini-Mouse/blob/dev/Doc_Images/classCstate.JPG)
