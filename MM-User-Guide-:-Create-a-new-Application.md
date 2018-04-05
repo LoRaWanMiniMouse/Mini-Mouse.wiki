@@ -21,19 +21,18 @@ the [UserDefine.h](https://github.com/LoRaWanMiniMouse/Mini-Mouse/blob/dev/UserC
 ## How to Create a LoRaWanObject :
 MM implementation uses C++ template class. At the declaration of a lorawan object user have to give as template parameter the radio type and the Region type, on the following example region Europe et radio sx1276.   
 ```c++ 
-LoraWanObject<LoraRegionsEU,SX1276> Lp( LoraWanKeys, &RadioUser, USERFLASHADRESS);
+LoraWanObject<LoraRegionsEU,SX1276> Lp( LoraWanKeys, &RadioUser, USERFLASHADRESS );
 ```
 The LoRaWanObeject constructor require to set 3 parameters :
 ### 1.Set structure with provisioning parameters : 
 ```c++
 typedef struct sLoRaWanKeys {
-    
     uint8_t *              LoRaMacNwkSKey;
     uint8_t *              LoRaMacAppSKey;
     uint8_t *              LoRaMacAppKey;
     uint8_t *              AppEui;
     uint8_t *              DevEui;    
-    uint32_t               LoRaDevAddr ;
+    uint32_t               LoRaDevAddr;
     eDeviceTypeOTA_APB     OtaDevice;
 }sLoRaWanKeys;
 ``` 
@@ -128,6 +127,7 @@ Set the parameter `CRYSTAL_ERROR` with the value of XTALerror * 1000 (set 10 for
 #define FLASH_UPDATE_PERIOD 256 // The Lorawan context is stored in memory with a period equal to FLASH_UPDATE_PERIOD packets transmitted
 ```
 This parameters is dependent of the life cycle duration of the mcu memory, typically  10000 cycles for flash and 100000 for eeprom.
+
 5. Set Pa Boost Pin:
 For sx127x radio , user can configure output Tx on Pa Boost pin (to achieve 20 dbm)
 ```c++
