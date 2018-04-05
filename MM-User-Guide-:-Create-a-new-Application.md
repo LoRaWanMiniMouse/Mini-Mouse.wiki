@@ -24,16 +24,15 @@ The LoRaWanObeject constructor require to set 3 parameters :
 1. A structure with provisioning parameters : `/********************************************************************************/`
 `/*                         LORAWAN KEYS                                         */`
 `/********************************************************************************/`
-`typedef struct sLoRaWanKeys {`
-    
-    `uint8_t *              LoRaMacNwkSKey;`
-    `uint8_t *              LoRaMacAppSKey;`
-    `uint8_t *              LoRaMacAppKey;`
-    `uint8_t *              AppEui;`
-    `uint8_t *              DevEui;    `
-    `uint32_t               LoRaDevAddr ;`
-    `eDeviceTypeOTA_APB     OtaDevice;`
-`}sLoRaWanKeys;`
+`typedef struct sLoRaWanKeys {
+    uint8_t *              LoRaMacNwkSKey;
+    uint8_t *              LoRaMacAppSKey;
+    uint8_t *              LoRaMacAppKey;
+    uint8_t *              AppEui;
+    uint8_t *              DevEui;    
+    uint32_t               LoRaDevAddr ;
+    eDeviceTypeOTA_APB     OtaDevice;
+}sLoRaWanKeys;`
 
 LoRaMacNwkSKey,LoRaMacAppSKey,LoRaDevAddr are required only in APB mode.
 AppEUI,DevEUI,LoRaMacAppKey are required only in OTA mode.
