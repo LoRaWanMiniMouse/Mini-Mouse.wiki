@@ -21,10 +21,10 @@ the [UserDefine.h](https://github.com/LoRaWanMiniMouse/Mini-Mouse/blob/dev/UserC
 ## How to Create a LoRaWanObject :
 MM implementation uses C++ template class. At the declaration of a lorawan object user have to give as template parameter the radio type and the Region type, on the following example region Europe et radio sx1276.   
 ```c++ 
-LoraWanObject<LoraRegionsEU,SX1276> Lp( LoraWanKeys,&RadioUser,USERFLASHADRESS);
+LoraWanObject<LoraRegionsEU,SX1276> Lp( LoraWanKeys, &RadioUser, USERFLASHADRESS);
 ```
 The LoRaWanObeject constructor require to set 3 parameters :
-1. A structure with provisioning parameters : 
+### 1. A structure with provisioning parameters : 
 ```c++
 typedef struct sLoRaWanKeys {
     
@@ -42,9 +42,61 @@ AppEUI,DevEUI,LoRaMacAppKey are required only in OTA mode.
 Set the provisioning mode : 
 
 
-    typedef enum {
+    typedef enum {choice
         OTA_DEVICE,
         APB_DEVICE,
     }eDeviceTypeOTA_APB; 
 
+### 2. A reference to the radio object : 
+in this example : `ŔadioUser`
 
+### 3. Flash/EEPROM address :
+MM store its LoRaWan context into the flash/eeprom in case of reset/power off. The user have to set the flash address.
+In our case : `USERFLASHADRESS`.
+Note : the size of the context in region dependent (number of channels). All LoRaWan parameters save in flash are contained in the structure define in the [LoraMacDataStoreInFlash.h](https://github.com/LoRaWanMiniMouse/Mini-Mouse/blob/dev/MinimouseSrc/LoraMacDataStoreInFlash.h)   
+```c++
+struct sBackUpFlash
+{    /*******************************************/
+    /*      Update by Link ADR command         */
+    /*******************************************/
+    uint8_t      MacTxDataRate;
+    uint8_t      MacTxPower;
+    uint16_t     MacChMask; //@notereview remove
+    uint8_t      MacNbTrans; 
+    /********************************************/
+    /*     Update by TxParamaSetupRequest       */
+    /********************************************/
+    uint32_t     MacRx2Frequency ; 
+    uint8_t      MacRx2DataRate;
+    uint8_t      MacRx1DataRateOffset;
+    /********************************************/
+    /*     Update by NewChannelReq command      */
+    /********************************************/
+    uint32_t     MacTxFrequency[16];//@note region dependant
+    uint32_t     MacRx1Frequency[16];//@note region dependant
+    uint8_t      MacMinDataRateChannel [16];
+    uint8_t      MacMaxDataRateChannel [16];
+    uint8_t      MacChannelIndexEnabled [16];
+    uint16_t     MacChannelMask; //@notereview supprimer
+    /********************************************/
+    /*   Update by RXTimingSetupReq command     */
+    /********************************************/
+    int          MacRx1Delay;
+    /********************************************/
+    /*   Other Data To store                    */
+    /********************************************/
+    uint32_t     FcntUp;   
+    uint32_t     FcntDwn;
+    uint32_t     DevAddr;
+    uint8_t      nwkSKey [16];
+    uint8_t      appSKey [16];
+    uint8_t      JoinedStatus;
+    uint16_t     DevNonce;    
+    uint8_t      NbOfReset;
+    uint8_t      Reserved [7];
+    uint32_t     CrcHigh;   
+    uint32_t     CrcLow;    
+} ;
+```
+
+ 
