@@ -87,7 +87,7 @@ The _XTALerror_ parameter must be set according to the time base used to clock t
 ***
 
 ## MM Class A state machine
-The MM stack has 8 possible states:
+Once MM has joined the network (or directly after reset for ABP mode) the stack has only 8 possible states:
 
 1. Error / The stack encountered a fatal error , the application must reset the device
 2. Idle  / The stack has no further operation to run , the application may go long deep-sleep
@@ -122,6 +122,16 @@ App calls LoRaWAN_process() and MM_state==txWAIT | If wait time not elapsed then
 
 The MM stack may jump to the _error_ state if it spends more than 120sec without going back to _idle_ state. (this can happen if radio IRQ is not received for example).
 When that happens the application may store in NVM its context and then MUST reset the device. There is no possibility to reset only the stack. In the process of resetting the device, the radio will also be reset to a known state.
+
+***
+## Joining the network
+
+MM implements both ABP(Activation By Personalization) and OTAA(Over The Air Activation) modes. The mode is selected at compile time.
+When OTAA mode is used, the application can trigger the transmission of a JoinRequest message by calling _Lp.Join( )_.  
+The application is responsible for calling the Join function until the device has successfully managed to join the network. The application can poll the _Lp.IsJoined ( )_ status to know the current join status.
+The MM stack implements a JoinRequest transmission duty cycle protection method according to the LoRaWAN1.0.2 specification. Therefore even if the application calls the  _Lp.Join( )_ function too frequently, a JoinRequest message will only be transmitted if enough time has elapsed since the last transmission. 
+When called too early the _Lp.Join()_ function returns immediately without error.
+The MM stack implements a built-in data-rate distribution for the transmission of JoinRequest messages that should fit most of the applications. That distribution can be modified in the code before compilation.  
 
 ***
 
