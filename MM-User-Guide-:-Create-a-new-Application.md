@@ -98,5 +98,24 @@ struct sBackUpFlash
     uint32_t     CrcLow;    
 } ;
 ```
+## How to Set Board Parameters :
+In [UserDefine.h](https://github.com/LoRaWanMiniMouse/Mini-Mouse/blob/dev/UserCode/UserDefine.h), user hve to set some parameters board/application dependent.
 
- 
+1. Set Uart pins and activate debug trace :
+```c++
+#define DEBUG_TRACE    1      // set to 1 to activate debug traces
+#define SERIAL_TX      USBTX  // Tx UART Pin Name
+#define SERIAL_RX      USBRX  // Rx Uart Pin NAme
+```
+2. Activate Low Power Mode :
+```c++
+#define LOW_POWER_MODE 0      // set to 1 to activate sleep mode , set to 0 to replace by wait functions (easier in debug mode) 
+```
+2. Configure Rx windows delay and Rx windows wide :
+Due to some board with bad low speed clock accuracy, MM manage the duration of the rx windows opening.
+Mcu also introduce a delay to program the rx windows timer.
+To set and fine tune this parameters read  (INSERT LINK TO DOC) .
+```c++
+#define CRYSTAL_ERROR              56 // Crystal error of the MCU to fine adjust the rx window for lorawan ( ex: set 3² for a crystal error = 0.3%)
+#define BOARD_DELAY_RX_SETTING_MS 4 // Delay introduce by the mcu Have to fine tune to adjust the window rx for lorawan
+```
