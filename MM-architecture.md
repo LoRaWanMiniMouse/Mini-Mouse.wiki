@@ -122,12 +122,14 @@ MM autonomously (every X packets, X being configurable) backups its entire conte
 * The current frame counters
 * the devAddr
 * keys
-* list of channels
+* channel mask
 * list of channel currently being used
 * data rate , nbTrans, power,..
+* RX1 & RX2 parameters
+* join status
 
 That context is protected by a CRC32 field.
-When the MM stack is started, it first checks whether or not a valid context (based on the CRC32) is present in Flash memory. This is done through a call to Lp.RestoreContext( ).
+When the MM stack is started, it first checks whether or not a valid context (based on the CRC32) is present in Flash memory. This is done through a call to _Lp.RestoreContext( )_.
 * If YES, MM restarts form that context, therefore does not go through the Join procedure again, there is no service interruption perceived by the network. 
 * If NO, MM restarts from the default factory state, and may have to join the network again.
 
