@@ -21,8 +21,8 @@ public:
     static const uint32_t FREQMIN            = 8630000 ;// MHz/100 coded over 24 bits
     static const uint32_t FREQMAX            = 8700000 ;// MHz/100 coded over 24 bits
     static const int      RX2DR_INIT         = 0;
+    
     uint8_t DistriDataRate[8];
-
     eStatusLoRaWan RegionMaxPayloadSize   ( uint8_t sizeIn ) ;
     void RegionSetDataRateDistribution    ( uint8_t adrMode );
     virtual void RegionGiveNextDataRate   ( void );
@@ -50,3 +50,30 @@ private :
     uint16_t   UnwrappedChannelMask ;                          // this variable is used for multiple linkadr cmds is region dependant at contruction use template
 };
 ```
+To Implement a new region, contributor have to implement a new object LoraRegionXX with the same prototype as the one given by the `class LoraRegionsEU `
+
+# How to Implement Regional Default Settings
+The Regional default settings are implementing as static const variables in the new class LoraRegionXX.
+
+# Implement Virtual Method.
+The LoraWanContainer class requires some methods regional dependent. Contributor have to implement the following methods : 
+```c++
+protected : 
+    virtual void RegionGetCFList                  ( void );
+    virtual void RegionGiveNextChannel            ( void ); 
+    virtual void RegionSetRxConfig                ( eRxWinType type );
+    virtual void RegionSetPower                   ( uint8_t PowerCmd );
+    virtual void RegionSetMask                    ( void ) ;
+    virtual void RegionInitChannelMask            ( void );
+    virtual void RegionDecreaseDataRate           ( void );
+    virtual eStatusChannel RegionBuildChannelMask ( uint8_t ChMaskCntl, uint16_t ChMask );
+    virtual eStatusLoRaWan RegionIsValidRx1DrOffset     ( uint8_t Rx1DataRateOffset );
+    virtual eStatusLoRaWan RegionIsValidDataRate        ( uint8_t temp );
+    virtual eStatusLoRaWan RegionIsAcceptableDataRate   ( uint8_t DataRate );
+    virtual eStatusLoRaWan RegionIsValidMacFrequency    ( uint32_t Frequency);
+    virtual eStatusLoRaWan RegionIsValidTxPower         ( uint8_t Power );
+    virtual eStatusLoRaWan RegionIsValidChannelIndex    ( uint8_t ChannelIndex);
+    virtual uint8_t RegionGetAdrAckLimit                ( void );
+    virtual uint8_t RegionGetAdrAckDelay                ( void );
+```
+For a detailed description of these methods referred to the doxygen generated from the LoraRegionEU 
