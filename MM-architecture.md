@@ -158,8 +158,8 @@ The context is also saved whenever one of the following MAC command is received:
 
 This is because those MAC commands can possibly modify the state of the device's stack in a way that breaks the link if not well synchronized with the NetworkServer.
  
-The context is protected by a CRC32 field.
-When the MM stack is started, it first checks whether or not a valid context (based on the CRC32) is present in Flash memory. This is done through a call to _Lp.RestoreContext( )_.
+The context is protected by a CRC64 field.
+When the MM stack is started, it first checks whether or not a valid context (based on the CRC64) is present in Flash memory. This is done through a call to _Lp.RestoreContext( )_.
 * If YES, MM restarts form that context, therefore does not go through the Join procedure again, there is no service interruption perceived by the network. 
 * If NO, MM restarts from the default factory state, and may have to join the network again.
 
