@@ -139,7 +139,7 @@ The MM stack implements a built-in data-rate distribution for the transmission o
 
 ## MM state context backup & restore
 
-MM autonomously (every X packets, X being configurable) backups its entire contexts to FLASH. The context contains:
+MM autonomously and regularly (every X packets, X being configurable) backups its entire contexts to FLASH. The context contains:
 * The current frame counters
 * the devAddr
 * keys
@@ -149,7 +149,16 @@ MM autonomously (every X packets, X being configurable) backups its entire conte
 * RX1 & RX2 parameters
 * join status
 
-That context is protected by a CRC32 field.
+The context is also saved whenever one of the following MAC command is received:
+* RXParamSetupReq
+* NewChannelReq
+* RXTimingSetupReq
+* TXParamSetupReq
+* DlChannelReq
+
+This is because those MAC commands can possibly modify the state of the device's stack in a way that breaks the link if not well synchronized with the NetworkServer.
+ 
+The context is protected by a CRC32 field.
 When the MM stack is started, it first checks whether or not a valid context (based on the CRC32) is present in Flash memory. This is done through a call to _Lp.RestoreContext( )_.
 * If YES, MM restarts form that context, therefore does not go through the Join procedure again, there is no service interruption perceived by the network. 
 * If NO, MM restarts from the default factory state, and may have to join the network again.
