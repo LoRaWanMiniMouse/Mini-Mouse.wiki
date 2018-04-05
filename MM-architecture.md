@@ -97,13 +97,14 @@ Additionally MM keeps track of the radio state using 4 possible states:
 
 
 ![classA](https://github.com/LoRaWanMiniMouse/Mini-Mouse/blob/dev/Doc_Images/classAstate.JPG)
+
 The following table summarizes a typical class A transmit followed by RX slots.
 
-| Event triggering the change | LoRaWAN-process() operations executed when called | radioISR operations executed when radio IRQ received | TimerISR operations executed when timer IRQ received |
+| Event triggering  the change | LoRaWAN-process() operations executed when called | radioISR operations executed when radio IRQ received | TimerISR operations executed when timer IRQ received |
 | --- | --- | --- | --- |
 Default state **Idle **| Never called , or return immediately without doing anything | Nothing | Nothing
 User or stack calls send(), send() function builds payload and put the radio in TX, sets radioISR routine, MMstate= **Send**, radio_state=TX | returns immediately without doing anything | On radio TX_finished IRQ, timestamps, set radio_state=TX_FINISHED, kill radio | Nothing
-App calls LoRaWAN_process() and MM_state==Send and Radio_state==TX_FINISHED | MM_state=>RX1, schedules timer for RX1 start, configures timerISR&radioISR code | On RX_finished or RX_timeout , read data buffer if any, set radio_state=RX_FINISHED1, kill radio | Start radio with RX1 params. set radio state to RX_ON
+App calls LoRaWAN_process() and MM_state == Send and Radio_state == TX_FINISHED | MM_state=>RX1, schedules timer for RX1 start, configures timerISR&radioISR code | On RX_finished or RX_timeout , read data buffer if any, set radio_state=RX_FINISHED1, kill radio | Start radio with RX1 params. set radio state to RX_ON
 App calls LoRaWAN_process() and MM_state==RX1 and Radio_state==RX_FINISHED1 | If packet received MM_state=processDL Else MM_state=RX2, schedule timer for RX2 start, configures timerISR&radioISR code | On RX_finished or RX_timeout, read data buffer if any, set radio_state=RX_FINISHED2 , kill radio | Start radio with RX2 param. set radio_state=RX_ON
 
 
