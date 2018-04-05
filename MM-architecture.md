@@ -4,6 +4,9 @@ This page describes the architecture of the MM stack, the various processes runn
 
 ***
 
+
+***
+
 The stack operation requires 3 main components:
 
 ## The LoRaWAN_process() function
@@ -22,12 +25,12 @@ This function must be called periodically by the user’s application whenever t
 
 
 
-## The radioISR routine 
+##The radioISR routine 
 This routine is called every time the radio produces an IRQ (rx_finished,tx_finished or time_out). The code executed depends on the state of the radio and the state of the MAC as set by the lorawan_process() function.
 This routine is as short as possible and shall never take the MCU for more than a milli-second. 
 This routine is un-interruptible, meaning that if a user’s IRQ is triggered during the execution of this routine, it will have to wait the end of the routine to be processed.
 
-## The timerISR routine  
+##The timerISR routine  
 This routine is called when the dedicated MAC timer trigs. The code executed depends on the state of the radio and the state of the MAC as set by the lorawan_process() function.
 This routine is as short as possible and shall never take the MCU for more than a milli-second.
 This routine is un-interruptible, meaning that if a user’s IRQ is triggered during the execution of this routine, it will have to wait the end of the routine to be processed.
