@@ -31,6 +31,19 @@ This function must be called periodically by the user’s application whenever t
 > }  
 > sleep_until_next_packet();  
 
+```c++
+    LpState = Lp.SendPayload( UserFport, UserPayload, UserPayloadSize, MsgType );
+    while ( LpState != LWPSTATE_IDLE ){
+        LpState = Lp.LoraWanProcess( &AvailableRxPacket );
+        GotoSleepMSecond ( 500 );
+        WatchDogRelease ( );
+     }
+     if ( LpState == LWPSTATE_ERROR ) {
+         // user application have to save all the need
+         NVIC_SystemReset();
+     }
+     GotoSleepSecond ( AppTimeSleeping );  // sleep_until_next_packet
+```
 
 
 ## The radioISR routine 
