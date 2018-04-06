@@ -100,6 +100,18 @@ Once MM has joined the network (or directly after reset for ABP mode) the stack 
 7. UpdateMACstate  / The stack is updating the MAC state (answering MAC commands, ..)
 8. txWait     / The stack is waiting to transmit a MAC answer or to re-transmit an uplink
 
+```c++
+typedef enum LoraWan_Process_States {
+    LWPSTATE_IDLE ,
+    LWPSTATE_SEND ,
+    LWPSTATE_RX1 ,
+    LWPSTATE_RX2 ,
+    LWPSTATE_PROCESSDOWNLINK ,
+    LWPSTATE_UPDATEMAC,
+    LWPSTATE_TXWAIT,    
+    LWPSTATE_ERROR
+} eLoraWan_Process_States;
+```
 Additionally MM keeps track of the radio state using 4 possible states:
 1. TX / the radio is currently transmitting
 2. TX_FINISHED  / The radio has finished transmitting, TX_FINISHED IRQ was received
@@ -107,7 +119,7 @@ Additionally MM keeps track of the radio state using 4 possible states:
 4. RADIO_IDLE   / The radio has finished RX2 slot , either time_out or rx_finished IRQ have been received
 
 ```c++
-enum{
+enum {
     RADIOSTATE_IDLE,
     RADIOSTATE_TXON,
     RADIOSTATE_TXFINISHED,
