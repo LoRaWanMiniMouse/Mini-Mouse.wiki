@@ -104,9 +104,16 @@ Additionally MM keeps track of the radio state using 4 possible states:
 1. TX / the radio is currently transmitting
 2. TX_FINISHED  / The radio has finished transmitting, TX_FINISHED IRQ was received
 3. RX_FINISHED1 / The radio has finished RX1 slot , either time_out or rx_finished IRQ have been received
-4. RX_FINISHED2 / The radio has finished RX2 slot , either time_out or rx_finished IRQ have been received
+4. RADIO_IDLE   / The radio has finished RX2 slot , either time_out or rx_finished IRQ have been received
 
-
+```c++
+enum{
+    RADIOSTATE_IDLE,
+    RADIOSTATE_TXON,
+    RADIOSTATE_TXFINISHED,
+    RADIOSTATE_RX1FINISHED,
+};
+```
 ![classA](https://github.com/LoRaWanMiniMouse/Mini-Mouse/blob/dev/Doc_Images/classAstate.JPG)
 
 The following table summarizes a typical class A transmit followed by RX slots. This exmaple assumes that a downlink is received in the RX2 slot and the uplink must be re-transmitted (NbTrans>1)
