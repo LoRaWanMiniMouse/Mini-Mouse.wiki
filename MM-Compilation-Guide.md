@@ -36,7 +36,7 @@ At this point we are ready to compile the code , we have to choose a target. MM 
 A future doc will axplain how to ported a new platform.
 Compiling  :  
 ```
-$ mbed compile -c -t GCC_ARM -m NUCLEO_L476RG --source MinimouseSrc/ --source radio/ --source UserCode/ --source mbed-os  --profile mbed-os/tools/profiles/release.json
+$ mbed compile -c -t GCC_ARM -m NUCLEO_L476RG --source MinimouseSrc/ --source radio/ --source UserCode/ --source McuApi --source mbed-os  --profile mbed-os/tools/profiles/release.json
 ```
 
 ## Downloading Code into the Nucleo Board 
