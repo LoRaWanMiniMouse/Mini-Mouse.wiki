@@ -164,4 +164,5 @@ extern Serial pcf;
 #define DEBUG_MSG(str)               pcf.printf(str)
 #define DEBUG_PRINTF(fmt, args...)   pcf.printf(fmt, args)
 ``` 
+Without mbed library, user have to implement a class Serial or at least a "printf" function.
 
