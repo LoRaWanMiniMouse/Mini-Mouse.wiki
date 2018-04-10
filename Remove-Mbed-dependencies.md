@@ -143,5 +143,15 @@ void wait(float s);
  */
 void wait_ms(int ms);
 
+
+/** Send the microcontroller to deep sleep
+ *
+ * This processor is setup ready for deep sleep, and sent to sleep. This mode
+ * has the same sleep features as sleep plus it powers down peripherals and clocks. All state
+ * is still maintained.
+ *
+ * The processor can only be woken up by an external interrupt on a pin or a low power timer (or rtc )  interrupt.
+ */
+void sleep (void);
 ```
 
