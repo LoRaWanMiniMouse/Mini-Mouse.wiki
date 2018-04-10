@@ -21,7 +21,7 @@ public :
     *  @param miso SPI Master In, Slave Out pin
     *  @param sclk SPI Clock pin
     */
-    MMspi( PinName mosi, PinName miso, PinName sclk ):pspi(mosi,miso,sclk) {// have to be completed};
+    MMspi( PinName mosi, PinName miso, PinName sclk ):pspi(mosi,miso,sclk) {// Must be completed};
     ~MMspi(){};
     /** Write to the SPI Slave and return the response
     *
@@ -32,7 +32,7 @@ public :
     */
     int write(int value){ 
         //return ( pspi.write( value ) );
-       // have to be completed 
+       // Must be completed 
     };
     
     /** Configure the data transmission format
@@ -49,13 +49,13 @@ public :
     *   3  |  1   1
     * @endcode
     */
-    void format(int bits, int mode = 0){// have to be completed};
+    void format(int bits, int mode = 0){// Must be completed};
         
     /** Set the spi bus clock frequency
     *
     *  @param hz SCLK frequency in hz (default = 1MHz)
     */
-    void frequency(int hz = 1000000){// have to be completed};
+    void frequency(int hz = 1000000){// Must be completed};
 }
 ```
  ## 2. Gpio Api : 
@@ -69,14 +69,14 @@ public :
     *
     *  @param pin DigitalOut pin to connect to
     */
-    MMDigitalOut(PinName pin) : DigOutMbed(pin) {};
+    MMDigitalOut(PinName pin) : DigOutMbed(pin) { // Must be completed};
         
     /** A shorthand for write the Pin value
     */
     MMDigitalOut& operator= (int value) {
         //DigOutMbed = value;
         //return *this;
-        // have to be completed
+        // Must be completed 
     }
 };
 
@@ -88,11 +88,12 @@ public :
     *
     *  @param pin DigitalIn pin to connect to
     */
-    MMDigitalIn(PinName pin) : DigInMbed(pin) {};
+    MMDigitalIn(PinName pin) : DigInMbed(pin) {// Must be completed};
         
     /** An operator shorthand for read the pin value
     */
     operator int() {
-        return ( DigInMbed );
+        //return ( DigInMbed );
+        // Must be completed
     }
 };
