@@ -21,7 +21,7 @@ public :
     *  @param miso SPI Master In, Slave Out pin
     *  @param sclk SPI Clock pin
     */
-    MMspi( PinName mosi, PinName miso, PinName sclk ):pspi(mosi,miso,sclk) {};
+    MMspi( PinName mosi, PinName miso, PinName sclk ):pspi(mosi,miso,sclk) {// have to be completed};
     ~MMspi(){};
     /** Write to the SPI Slave and return the response
     *
@@ -30,7 +30,10 @@ public :
     *  @returns
     *    Response from the SPI slave
     */
-    int write(int value){ return ( pspi.write( value ) ); };
+    int write(int value){ 
+        //return ( pspi.write( value ) );
+       // have to be completed 
+    };
     
     /** Configure the data transmission format
     *
@@ -46,15 +49,50 @@ public :
     *   3  |  1   1
     * @endcode
     */
-    void format(int bits, int mode = 0){};
+    void format(int bits, int mode = 0){// have to be completed};
         
     /** Set the spi bus clock frequency
     *
     *  @param hz SCLK frequency in hz (default = 1MHz)
     */
-    void frequency(int hz = 1000000){};
+    void frequency(int hz = 1000000){// have to be completed};
 }
 ```
  ## 2. Gpio Api : 
 Current MM implementation uses the DigitalOut/In InterruptIn classes already define in Mbed .
 The MM stack already implements a MMDigitalOut/MMDigitalIn/MMInterruptIn classes to abstract the DigitalOut/In/ InterruptIn classes from Mbed. To remove these Mbed dependencies, user have to implement the classes with the following prototype : 
+```c++
+
+class MMDigitalOut {
+public :
+    /** Create a DigitalOut connected to the specified pin
+    *
+    *  @param pin DigitalOut pin to connect to
+    */
+    MMDigitalOut(PinName pin) : DigOutMbed(pin) {};
+        
+    /** A shorthand for write the Pin value
+    */
+    MMDigitalOut& operator= (int value) {
+        //DigOutMbed = value;
+        //return *this;
+        // have to be completed
+    }
+};
+
+
+
+class MMDigitalIn {
+public :
+    /** Create a DigitalIn connected to the specified pin
+    *
+    *  @param pin DigitalIn pin to connect to
+    */
+    MMDigitalIn(PinName pin) : DigInMbed(pin) {};
+        
+    /** An operator shorthand for read the pin value
+    */
+    operator int() {
+        return ( DigInMbed );
+    }
+};
