@@ -8,9 +8,9 @@ Replace the NUCLEO_L476RG target by the new target platform at the compilation s
 Flash Api and Timer Api will also be replaced as described in the next chapter.
 
 # Second Case : New Mcu/platform not supported by Mbed: 
-1. ## Remove Mbed dependencies :
+ ## Remove Mbed dependencies :
 This [guide](https://github.com/LoRaWanMiniMouse/Mini-Mouse/wiki/Remove-Mbed-dependencies) describes in detail how to remove mbed depencies.
-2. ## Flash Api :
+ ## Flash Api :
 The MM stack saves in flash the LoRaWan context in order to restart (after reset or power off) without loosing the LoRa context exchanged with the network server.
 The `class Flash` is mcu dependent and have to be implemented in case of a new mcu. The following methods must be completed :+1: 
 ``` c++
