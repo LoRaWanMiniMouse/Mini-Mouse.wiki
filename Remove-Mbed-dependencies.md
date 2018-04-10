@@ -11,7 +11,7 @@ Without mbed tools , user have to implement the setup of it mcu/board at the beg
 MMbed dependencies are only located in files of the repository [McuApi](https://github.com/LoRaWanMiniMouse/Mini-Mouse/tree/dev/McuApi) , this guide will review in detail these files .
 ## 1. Spi Api : 
 Current MM implementation uses the SPI class already define in Mbed (SPI.h file of mbed library) .
-To Abstract it, the current MM stack already implement a MMspi class to abstract the spi class of mbed. To remove spi Mbed dependency, user have to implement the MM spi class with the following prototype : 
+The MM stack already implements a MMspi class to abstract the spi class from Mbed. To remove spi Mbed dependency, user have to implement the MMspi class with the following prototype : 
 ``` c++
 class MMspi { 
 public : 
@@ -55,4 +55,6 @@ public :
     void frequency(int hz = 1000000){};
 }
 ```
- 
+ ## 2. Gpio Api : 
+Current MM implementation uses the DigitalOut/In InterruptIn classes already define in Mbed .
+The MM stack already implements a MMDigitalOut/MMDigitalIn/MMInterruptIn classes to abstract the DigitalOut/In/ InterruptIn classes from Mbed. To remove these Mbed dependencies, user have to implement the classes with the following prototype : 
