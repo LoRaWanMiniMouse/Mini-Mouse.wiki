@@ -97,3 +97,29 @@ public :
         // Must be completed
     }
 };
+
+
+class MMInterruptIn {
+public:
+    /** Create an InterruptIn connected to the specified pin
+    *
+    *  @param pin InterruptIn pin to connect to
+    */
+    MMInterruptIn(PinName pin) : InterruptInMbed ( pin ) { // Must be completed};
+    
+    /** Attach a function to call when a rising edge occurs on the input
+    *
+    *  @param func A pointer to a void function, or 0 to set as none
+    */
+    void rise(Callback<void()> func) {
+        //InterruptInMbed.rise(func);
+        // Must be completed
+    }
+```
+Note the last method ` void rise(Callback<void()> func)' is probably the most difficult part. The rise method have to be able to call a method of the current object which use the interrupt pin (in our case a RadioContainer object : ```c++
+template <class R> void RadioContainer <R>::AttachIsr ( void ) {
+    
+     RadioGlobalIt.rise( callback ( this, &RadioContainer::IsrRadio ) );
+     RadioTimeOutGlobalIt.rise( callback ( this , &RadioContainer::IsrRadio ) );
+}
+```)
