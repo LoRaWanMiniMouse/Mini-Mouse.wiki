@@ -117,10 +117,11 @@ public:
         // Must be completed
     }
 ```
-Note the last method ` void rise(Callback<void()> func)` is probably the most difficult part. The rise method have to be able to call a method of the current object which use the interrupt pin (in our case a RadioContainer object : ```c++
+Note the last method ` void rise(Callback<void()> func)` is probably the most difficult part. The rise method have to be able to call a method of the current object which use the interrupt pin (in our case a RadioContainer object :)
+```c++
 template <class R> void RadioContainer <R>::AttachIsr ( void ) {
     
      RadioGlobalIt.rise( callback ( this, &RadioContainer::IsrRadio ) );
      RadioTimeOutGlobalIt.rise( callback ( this , &RadioContainer::IsrRadio ) );
 }
-```)
+```
