@@ -105,5 +105,24 @@ MM stack uses the low power RTC running on the low power clock. The following fu
     */
     uint32_t RtcGetTimeMs  ( void ) ;
 ```
+## Sleep Api :
+MM stack itself doesn't require to set the mcu in deep sleep mode. But the main given as example demonstrate how to use the mm stack to reach a very low consumption. The following functions have to be implemented in case of a new MCU :
 
+``` c++
 
+    /*!
+    * A function to set the mcu in low power mode  for duration seconds
+     * \remark inside this function watchdog has to be manage to not reset the mcu
+     * \param [IN]   int delay 
+     * \param [OUT]  void       
+     */
+    void     GotoSleepSecond    ( int delay );
+    
+    /*!
+    * A function to set the mcu in low power mode  for duration in milliseconds
+    * \remark this f
+    * \param [IN]   int delay 
+    * \param [OUT]  void       
+    */
+    void     GotoSleepMSecond   ( int delay );
+```
