@@ -11,6 +11,7 @@ Flash Api and Timer Api will also be replaced as described in the next chapter.
  ## Remove Mbed dependencies :
 This [guide](https://github.com/LoRaWanMiniMouse/Mini-Mouse/wiki/Remove-Mbed-dependencies) describes in detail how to remove mbed depencies.
  ## Flash Api :
+
 The MM stack saves in flash the LoRaWan context in order to restart (after reset or power off) without loosing the LoRa context exchanged with the network server.
 The `class Flash` is mcu dependent and have to be implemented in case of a new mcu. The following methods must be completed :
 ``` c++
@@ -150,4 +151,40 @@ MM stack itself doesn't require to activate the watchdog protection. But the mai
 ## A Low Power Timer :
 MM stack requires a low power timer (still running in deep sleep mode), this timer expires when the target time of reception windows is reached (RX1 or RX2). The [TimerIsr Routine ](https://github.com/LoRaWanMiniMouse/Mini-Mouse/blob/dev/MinimouseSrc/TimerIsrRoutine.cpp)is called when this timer trigs.
 NOTE : This timer interruption have to set with the highest priority.     
-In Case of new mcu, the following ` class LowPowerTimerLoRa ` have to be implemented : 
+In Case of new mcu, the following ` class LowPowerTimerLoRa ` have to be implemented :
+```c++
+    /*!
+     * Constructor of LowPowerTimerLoRa
+     *\remark This timer is dedicated to the LoraWanObject. It CANNOT be used by the application. This timer must be able to wake up the mcu when it expires.
+     * \param [IN]  void
+     * \param [OUT] void         
+     */    
+    LowPowerTimerLoRa          ( );
+    ~LowPowerTimerLoRa         ( ){};
+        
+    /*!
+    * LowPowerTimerLoRa Init
+    *\remark initializes the dedicated LoRaWAN low power timer object. MCU specific.
+    * \param [IN]  void
+    * \param [OUT] void         
+    */
+    void LowPowerTimerLoRaInit ( void );
+    /*!
+    * LowPowerTimerLoRa AttachMsecond
+    *
+    * \param void (* _Func) (void *) a static method member of the current Obj
+    * \param *_obj a pointer to the current objet
+    * \param int delay in ms delay should be between 1ms and 16s.
+    * \param [OUT] void         
+    * \remark the code  Func =  _Func ; and obj  = _obj; isn't mcu dependent , and could be keep as already implemented
+    * \remark starts the LoRaWAN dedicated timer and attaches the IRQ to the handling Interrupt Service Routine in the LoRaWAN object.
+    */
+    void StartTimerMsecond     ( void (* _Func) (void *) , void * _obj, int delay) ;
+        
+    /*!
+    *  timerISR
+    * \remark    Do Not Modify 
+    */
+    void timerISR              ( void ) { Func(obj); };
+};
+``` 
