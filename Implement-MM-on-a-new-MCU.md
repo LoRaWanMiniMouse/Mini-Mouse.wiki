@@ -12,7 +12,7 @@ Flash Api and Timer Api will also be replaced as described in the next chapter.
 This [guide](https://github.com/LoRaWanMiniMouse/Mini-Mouse/wiki/Remove-Mbed-dependencies) describes in detail how to remove mbed depencies.
  ## Flash Api :
 The MM stack saves in flash the LoRaWan context in order to restart (after reset or power off) without loosing the LoRa context exchanged with the network server.
-The `class Flash` is mcu dependent and have to be implemented in case of a new mcu. The following methods must be completed :+1: 
+The `class Flash` is mcu dependent and have to be implemented in case of a new mcu. The following methods must be completed :
 ``` c++
 class Flash { 
 public: 
