@@ -136,14 +136,16 @@ The only depencies with mbed stack are the following functions :
  *  @param s number of seconds to wait
  */
 void wait(float s);
-
+```
+```c++
 /** Waits a number of milliseconds.
  *
  *  @param ms the whole number of milliseconds to wait
  */
 void wait_ms(int ms);
 
-
+```
+```c++
 /** Send the microcontroller to deep sleep
  *
  * This processor is setup ready for deep sleep, and sent to sleep. This mode
