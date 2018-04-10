@@ -126,3 +126,23 @@ MM stack itself doesn't require to set the mcu in deep sleep mode. But the main 
     */
     void     GotoSleepMSecond   ( int delay );
 ```
+
+## Watchdog Api :
+MM stack itself doesn't require to activate the watchdog protection. But the main given as example demonstrate how to use the watchdog to improve the robustness of the end user application. The following functions have to be implemented in case of a new MCU :
+``` c++
+#define WATCH_DOG_PERIOD_RELEASE 30 // this period have to be lower than the Watch Dog period of 32 seconds
+    /* A function to init and start the Watchdog 
+    * \remark The expired period = WATCH_DOG_PERIOD_RELEASE seconds
+    * \param [IN]   void  
+    * \param [OUT]  void       
+    */
+    void WatchDogStart ( void ) ;
+
+    /* A function to release the Watchdog 
+    * \remark Application have to call this function periodically (with a period <WATCH_DOG_PERIOD_RELEASE)
+    *         If not , the mcu will reset.
+    * \param [IN]   void  
+    * \param [OUT]  void       
+    */
+    void WatchDogRelease ( void ) ;
+```
