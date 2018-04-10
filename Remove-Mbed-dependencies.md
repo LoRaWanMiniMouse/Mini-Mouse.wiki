@@ -126,3 +126,22 @@ template <class R> void RadioContainer <R>::AttachIsr ( void ) {
 }
 ```
 To do it mbed proposes a generic class : Callback, a part of this class could be reuse to implement the rise method of the class MMInterruptIn.
+ ## 3. Timer Api : 
+The current MM api timer implementation is mcu dependent, and have to be re written for an other mcu than the stm32L4.
+The only depencies with mbed stack are the following functions : 
+```c++
+/** Waits for a number of seconds, with microsecond resolution (within
+ *  the accuracy of single precision floating point).
+ *
+ *  @param s number of seconds to wait
+ */
+void wait(float s);
+
+/** Waits a number of milliseconds.
+ *
+ *  @param ms the whole number of milliseconds to wait
+ */
+void wait_ms(int ms);
+
+```
+
