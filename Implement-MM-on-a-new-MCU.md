@@ -76,7 +76,34 @@ public:
     uint32_t get_flash_size(); 
 }; 
 ```
-## Low Power Timer Api :
-
+## Rtc Api :
+MM stack uses the low power RTC running on the low power clock. The following functions have to be implemented in case of a new MCU :
+``` c++
+    /*!
+    * RtcInit Function
+    * \remark must be called before any call to initiliaze the timers
+    * \param [IN]   void
+    * \param [OUT]  void       
+    */
+    void     RtcInit            ( void ) ;
+    
+    /*!
+    * RtcGetTimeSecond : return the Current Rtc time in Second 
+    * \remark is used for :
+    * \remark scheduling autonomous retransmissions (for exemple NbTrans) , transmitting MAC answers , basically any delay without accurate time constraints
+    * \remark also used to measure the time spent inside the LoRaWAN process for the integrated failsafe
+    * \param [IN]   void
+    * \param [OUT]  uint32_t RTC time in Second       
+    */
+    uint32_t RtcGetTimeSecond       ( void ) ;
+   /*!
+    * RtcGetTimeMs : return the Current Rtc time in Ms 
+    * \remark is used to timestamp radio events (end of TX), will also be used for future classB
+    * \remark this function may be used by the application.
+    * \param [IN]   void
+    * \param [OUT]  uint32_t Current RTC time in ms wraps every 49 days       
+    */
+    uint32_t RtcGetTimeMs  ( void ) ;
+```
 
 
