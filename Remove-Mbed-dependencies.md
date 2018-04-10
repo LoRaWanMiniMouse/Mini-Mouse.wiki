@@ -156,4 +156,12 @@ void wait_ms(int ms);
  */
 void sleep (void);
 ```
+ ## 4. Serial Api (Optional) :
+For debug purposes , MM can use serial connection as defined in [Define.h](https://github.com/LoRaWanMiniMouse/Mini-Mouse/blob/dev/MinimouseSrc/Define.h) :
+``` c++
+#if DEBUG_TRACE == 1
+extern Serial pcf;
+#define DEBUG_MSG(str)               pcf.printf(str)
+#define DEBUG_PRINTF(fmt, args...)   pcf.printf(fmt, args)
+``` 
 
