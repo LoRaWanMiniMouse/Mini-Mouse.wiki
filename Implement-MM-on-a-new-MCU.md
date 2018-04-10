@@ -6,4 +6,76 @@ The current MM propose an implementation running on a STM32L4, But the MM stack 
 Create a new project as describe in [MM compilation guide](https://github.com/LoRaWanMiniMouse/Mini-Mouse/wiki/MM-Compilation-Guide).
 Replace the NUCLEO_L476RG target by the new target platform at the compilation step : [compiling program](https://github.com/LoRaWanMiniMouse/Mini-Mouse/wiki/MM-Compilation-Guide#compiling-the-program).
 Flash Api and Timer Api will also be replaced as described in the next chapter.
+
+# Second Case : New Mcu/platform not supported by Mbed: 
+1. ## Remove Mbed dependencies :
+This [guide](https://github.com/LoRaWanMiniMouse/Mini-Mouse/wiki/Remove-Mbed-dependencies) describes in detail how to remove mbed depencies.
+2. ## Flash Api :
+The MM stack saves in flash the LoRaWan context in order to restart (after reset or power off) without loosing the LoRa context exchanged with the network server.
+The `class Flash` is mcu dependent and have to be implemented in case of a new mcu. The following methods must be completed :+1: 
+``` c++
+class Flash { 
+public: 
+    Flash(); 
+    ~Flash(); 
+
+    /** Initialize a flash IAP device 
+     * 
+     *  Should be called once per lifetime of the object. 
+     *  @return 0 on success or a negative error code on failure 
+     */ 
+    int init(); 
  
+
+    /** RestoreContext data from a flash device.  
+     * 
+     *  This method invokes memcpy - reads number of bytes from the address 
+     * 
+     *  @param buffer Buffer to write to 
+     *  @param addr   Flash address to begin reading from 
+     *  @param size   Size to read in bytes 
+     *  @return       0 on success, negative error code on failure 
+     */ 
+    int RestoreContext(uint8_t *buffer, uint32_t addr, uint32_t size); 
+
+ 
+    /** StoreContext data to flash
+     *  To be safer this function have to implement a read/check data sequence after programation 
+     *  
+     * 
+     *  @param buffer Buffer of data to be written 
+     *  @param addr   Flash Address to begin writing to,
+     *  @param size   Size to write in bytes,
+     *  @return       0 on success, negative error code on failure 
+     */ 
+    int StoreContext(const void *buffer, uint32_t addr, uint32_t size); 
+
+ 
+    /** Erase sectors 
+     * 
+     *  The state of an erased sector is undefined until it has been programmed 
+     * 
+     *  @param addr Address of a sector to begin erasing, 
+     *  @param size Size to erase in bytes,
+     *  @return     0 on success, negative error code on failure 
+     */ 
+    int erase(uint32_t addr, uint32_t size);  
+
+ 
+    /** Get the flash start address  
+     * 
+     *  @return Flash start address  
+     */ 
+    uint32_t get_flash_start(); 
+
+ 
+    /** Get the flash size 
+     * 
+     *  @return Flash size  
+     */ 
+    uint32_t get_flash_size(); 
+}; 
+```
+
+
+
