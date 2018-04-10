@@ -78,6 +78,7 @@ public:
 ```
 ## Rtc Api :
 MM stack uses the low power RTC running on the low power clock. The following functions have to be implemented in case of a new MCU :
+Important Note : Except at the beginning the RTC counter couldn't never be modified. (only read) 
 ``` c++
     /*!
     * RtcInit Function
@@ -126,7 +127,7 @@ MM stack itself doesn't require to set the mcu in deep sleep mode. But the main 
     */
     void     GotoSleepMSecond   ( int delay );
 ```
-
+      
 ## Watchdog Api :
 MM stack itself doesn't require to activate the watchdog protection. But the main given as example demonstrate how to use the watchdog to improve the robustness of the end user application. The following functions have to be implemented in case of a new MCU :
 ``` c++
@@ -146,3 +147,6 @@ MM stack itself doesn't require to activate the watchdog protection. But the mai
     */
     void WatchDogRelease ( void ) ;
 ```
+## A Low Power Timer :
+MM stack requires a low power timer (still running in deep sleep mode), this timer expires when the target time of reception windows is reached (RX1 or RX2). The TimerIsr Routine is called when this timer trigs.
+NOTE : This timer interruption have to set with the highest priority.     
