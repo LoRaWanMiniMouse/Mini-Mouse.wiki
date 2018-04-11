@@ -13,6 +13,7 @@ page to be created with list of items waiting to be developed
 * US915 region
 * class C
 * class B
+* Add new Mcu
 
 ## [MM architecture](https://github.com/LoRaWanMiniMouse/Mini-Mouse/wiki/MM-architecture)
 
