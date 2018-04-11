@@ -150,4 +150,5 @@ private :
 };
 ```
 
-Once it is done, user have to declare a new global mcu  object : `extern McuXxxxx mcu' in [ApiMcu.h](https://github.com/LoRaWanMiniMouse/Mini-Mouse/blob/dev/McuApi/ApiMcu.h); 
+Once it is done, user have to declare a new global mcu  object : `extern McuXxxxx mcu` in [ApiMcu.h](https://github.com/LoRaWanMiniMouse/Mini-Mouse/blob/dev/McuApi/ApiMcu.h); 
+And define this new object like this in the main file : `McuSTM32L4 mcu ` 
