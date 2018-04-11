@@ -152,6 +152,9 @@ private :
 ```
 
 Once it is done, user have to declare a new global mcu  object : `extern McuXxxxx mcu` in [ApiMcu.h](https://github.com/LoRaWanMiniMouse/Mini-Mouse/blob/dev/McuApi/ApiMcu.h); 
-And define this new object like this in the main file : `McuXxxxx mcu `
+
 
 Note : This new Mcu class can or cannot use the mbed library. To remove the mbed dependencies see [https://github.com/LoRaWanMiniMouse/Mini-Mouse/wiki/Remove-Mbed-dependencies](https://github.com/LoRaWanMiniMouse/Mini-Mouse/wiki/Remove-Mbed-dependencies)  
+# Well Done, Ready for testing!
+Just define this new object like this in the main file : `McuXxxxx mcu `
+
