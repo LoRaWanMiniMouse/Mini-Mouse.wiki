@@ -4,6 +4,7 @@ The current MM propose an implementation running on a STM32L4, But the MM stack 
 
 # Implement a new Mcu :
 The only thing to do is to implement a new Mcu Class with the following prototype : [ApiMcu.h](https://github.com/LoRaWanMiniMouse/Mini-Mouse/blob/dev/McuApi/ApiMcu.h)
+
 The `class McuSTM32L4 ` is the first one implemented in the MM stack and could be reuse as example to implement the new ones
 ``` c++
 class McuXX {
