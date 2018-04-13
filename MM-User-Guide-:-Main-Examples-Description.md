@@ -14,8 +14,10 @@ In this example, the application layer process periodically the following sequen
 4. goto to sleep.
 
 
-To configure MM stack user have to :+1: 
+To configure MM stack user have to :
 Set the LoRaWan Keys and select between APB/OTA mode , this is done filling a `sLoRaWanKeys` structure : 
 ```c++
 sLoRaWanKeys  LoraWanKeys ={LoRaMacNwkSKeyInit, LoRaMacAppSKeyInit, LoRaMacAppKeyInit, AppEuiInit, DevEuiInit, LoRaDevAddrInit,OTA_DEVICE};
 ```
+Note : In APB mode only ` LoRaMacNwkSKey `, `LoRaMacAppSKey` and `LoRaDevaddr` are relevant.
+       In OTA mode only ` LoRaMacAppKey`, `AppEuiInit` and  `DevEuiInit` are relevant
