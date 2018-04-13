@@ -14,10 +14,24 @@ In this example, the application layer process periodically the following sequen
 4. goto to sleep.
 
 
-To configure MM stack user have to :
-Set the LoRaWan Keys and select between APB/OTA mode , this is done filling a `sLoRaWanKeys` structure : 
+## To configure MM stack user have to :
+1. Create a radio type and a radio object : 
+``` c++
+SX1276  RadioUser( LORA_SPI_MOSI, LORA_SPI_MISO, LORA_SPI_SCLK, LORA_CS, LORA_RESET );
+```
+2. Set the LoRaWan Keys and select between APB/OTA mode 
+
+this is done filling a `sLoRaWanKeys` structure : 
 ```c++
 sLoRaWanKeys  LoraWanKeys ={LoRaMacNwkSKeyInit, LoRaMacAppSKeyInit, LoRaMacAppKeyInit, AppEuiInit, DevEuiInit, LoRaDevAddrInit,OTA_DEVICE};
 ```
 Note : In APB mode only ` LoRaMacNwkSKey `, `LoRaMacAppSKey` and `LoRaDevaddr` are relevant.
-       In OTA mode only ` LoRaMacAppKey`, `AppEuiInit` and  `DevEuiInit` are relevant
+       In OTA mode only ` LoRaMacAppKey`, `AppEuiInit` and  `DevEuiInit` are relevant.
+
+3. Finally, create a LoRaWan Object : 
+
+ This object requires in template parameters : the radio type, and the Region type.
+ This object requires as parameters : the keys structure, the radio object itself, and the Flash address (to store context).
+```c++
+ LoraWanObject<LoraRegionsEU,SX1276> Lp( LoraWanKeys,&RadioUser,USERFLASHADRESS); 
+```
