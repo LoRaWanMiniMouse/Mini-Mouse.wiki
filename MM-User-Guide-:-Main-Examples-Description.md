@@ -108,6 +108,6 @@ As describe [architecture](https://github.com/LoRaWanMiniMouse/Mini-Mouse/wiki/M
             mcu.GotoSleepSecond ( AppTimeSleeping );
         }
 ```
-Note : In this example , The mm stack implement a duty cycle for Join. So if the time to send a new join is too short, MM stack go back in idle.
+Note : The MM stack implements a duty cycle for Join. So if the time to send a new join is too short, MM stack go back in idle.
 
 
