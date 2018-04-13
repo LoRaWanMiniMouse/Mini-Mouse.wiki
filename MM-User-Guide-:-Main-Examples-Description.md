@@ -31,7 +31,21 @@ Note : In APB mode only ` LoRaMacNwkSKey `, `LoRaMacAppSKey` and `LoRaDevaddr` a
 3. Finally, create a LoRaWan Object : 
 
  This object requires in template parameters : the radio type, and the Region type.
+
  This object requires as parameters : the keys structure, the radio object itself, and the Flash address (to store context).
 ```c++
  LoraWanObject<LoraRegionsEU,SX1276> Lp( LoraWanKeys,&RadioUser,USERFLASHADRESS); 
+```
+## Build the Tx Frame :
+In the [appli.cpp](https://github.com/LoRaWanMiniMouse/Mini-Mouse/blob/dev/UserCode/appli.cpp) creates the applicative Tx payload. 
+User have to selects a Lora Port , a Msg Type and set the userpayload size : 
+``` c++
+    UserFport       = 3;
+    UserPayloadSize = 14;
+    MsgType = UNCONF_DATA_UP; 
+```
+User have to choose the DataRate strategy (as describe in [architecture](https://github.com/LoRaWanMiniMouse/Mini-Mouse/wiki/MM-architecture#mm-data-rate--radio-parameters-selection))
+``` c++
+eDataRateStrategy AppDataRate = STATIC_ADR_MODE; 
+Lp.SetDataRateStrategy( AppDataRate );
 ```
