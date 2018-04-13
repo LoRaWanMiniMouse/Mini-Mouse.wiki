@@ -121,5 +121,5 @@ In this example, the same radio is successively used :
 2.  to transmit on a no LoraWan network ( to illustrate that the user can reuse the radio as it wants to )
 3.  to Transmit/receive on a second lorawan network in apb mode.
 
-It Will be also possible to support more than one Region or to support more than one Radio. 
+It will be also possible to support more than one Region or to support more than one Radio. 
  
