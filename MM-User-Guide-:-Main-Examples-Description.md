@@ -113,12 +113,13 @@ Note : The MM stack implements a duty cycle for Join. So if the time to send a n
 This main file have to be used for certification purposes. Its implements special case of frames received on Port 224. 
 
 # Brief review of [CraZyMAin.cpp](https://github.com/LoRaWanMiniMouse/Mini-Mouse/blob/dev/UserCode/CraZyMain.cpp)
-This example of main is probably unusable. But it allows to illustrate the capabilities of the MM stack. 
-In this example, the same radio is successively used :
- to Transmit/receive on a first lorawan network in OTAmode,
- to transmit on a no LoraWan network ( to illustrate that the user can reuse the radio as it wants to )
- to Transmit/receive on a second lorawan network in apb mode.
-
+This example of main is probably unusable. But it allows to illustrate the capabilities of the MM stack.
 This example could be renamed "Dual LoRaWan Network" + User Radio.
+ 
+In this example, the same radio is successively used :
+1.  to Transmit/receive on a first lorawan network in OTAmode,
+2.  to transmit on a no LoraWan network ( to illustrate that the user can reuse the radio as it wants to )
+3.  to Transmit/receive on a second lorawan network in apb mode.
+
 It Will be also possible to support more than one Region or to support more than one Radio. 
  
