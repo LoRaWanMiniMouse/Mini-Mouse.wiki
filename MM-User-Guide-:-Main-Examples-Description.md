@@ -14,7 +14,7 @@ In this example, the application layer process periodically the following sequen
 4. goto to sleep.
 
 
-## To configure MM stack user have to :
+## Create and Configure a LoRaWan object :
 1. Create a radio type and a radio object : 
 ``` c++
 SX1276  RadioUser( LORA_SPI_MOSI, LORA_SPI_MISO, LORA_SPI_SCLK, LORA_CS, LORA_RESET );
@@ -36,16 +36,78 @@ Note : In APB mode only ` LoRaMacNwkSKey `, `LoRaMacAppSKey` and `LoRaDevaddr` a
 ```c++
  LoraWanObject<LoraRegionsEU,SX1276> Lp( LoraWanKeys,&RadioUser,USERFLASHADRESS); 
 ```
-## Build the Tx Frame :
-In the [appli.cpp](https://github.com/LoRaWanMiniMouse/Mini-Mouse/blob/dev/UserCode/appli.cpp) creates the applicative Tx payload. 
-User have to selects a Lora Port , a Msg Type and set the userpayload size : 
-``` c++
-    UserFport       = 3;
-    UserPayloadSize = 14;
-    MsgType = UNCONF_DATA_UP; 
-```
 User have to choose the DataRate strategy (as describe in [architecture](https://github.com/LoRaWanMiniMouse/Mini-Mouse/wiki/MM-architecture#mm-data-rate--radio-parameters-selection))
 ``` c++
 eDataRateStrategy AppDataRate = STATIC_ADR_MODE; 
 Lp.SetDataRateStrategy( AppDataRate );
 ```
+
+## Build the Tx Frame :
+In the [appli.cpp](https://github.com/LoRaWanMiniMouse/Mini-Mouse/blob/dev/UserCode/appli.cpp) creates the applicative Tx payload. 
+User have to select a Lora Port , a Msg Type and set the userpayload size : 
+``` c++
+    UserFport       = 3;
+    UserPayloadSize = 9;
+    MsgType = UNCONF_DATA_UP; 
+```
+## Restore The LoRaWan Context in case of Reset.
+In case of Reset due to watch dog or power off, execute ` Lp.RestoreContext  ( ); ` to retrieve the LoraWan context saved in Flash and protected by a Crc (as described in [architecture](https://github.com/LoRaWanMiniMouse/Mini-Mouse/wiki/MM-architecture#mm-state-context-backup--restore))
+## The Infinite Loop
+### Prepare the next Tx frame 
+```c++
+ while(1) {  
+        UserFport       = 3;
+        UserPayloadSize = 9;
+        PrepareFrame ( UserPayload );
+        UserPayload[8]  = Lp.GetNbOfReset(); // in this example adding number of reset inside the applicatif payload
+        Lp.SetDataRateStrategy( AppDataRate );
+```
+Note In this example, the number of resets (store into the flash) is sent in the applicative payload. 
+### In Case of OTA Mode Join if not already done Else Send Payload
+```c++
+        if ( Lp.IsJoined ( ) == NOT_JOINED ) {            
+            LpState = Lp.Join( );
+        } else {
+            LpState = Lp.SendPayload( UserFport, UserPayload, UserPayloadSize, MsgType );
+        }
+```
+### Call Periodically LoraWanProcess
+As describe [architecture](https://github.com/LoRaWanMiniMouse/Mini-Mouse/wiki/MM-architecture#the-lorawan_process-function), MM stack require to be call periodically to update it internal state machine. It is fully compatible with low power implementation. After each call mcu is set in deep sleep.
+```c++
+        while ( LpState != LWPSTATE_IDLE ){
+            LpState = Lp.LoraWanProcess( &AvailableRxPacket );
+            mcu.GotoSleepMSecond ( 100 );
+            mcu.WatchDogRelease ( );
+        }
+```
+### Special Case of failsafe occurs
+```c++
+        if ( LpState == LWPSTATE_ERROR ) {
+        // user application have to save all the need
+            NVIC_SystemReset();
+        }
+```
+### Application Downlink available ?
+```c++
+        if ( AvailableRxPacket == LORA_RX_PACKET_AVAILABLE ) { 
+            Lp.ReceivePayload( &UserRxFport, UserRxPayload, &UserRxPayloadSize );
+            DEBUG_PRINTF("Receive on port %d  an Applicative Downlink \n DATA[%d] = [ ",UserRxFport,UserRxPayloadSize);
+            for ( i = 0 ; i < UserRxPayloadSize ; i++){
+                DEBUG_PRINTF( "0x%.2x ",UserRxPayload[i]);
+            }
+            DEBUG_MSG("]\n");
+            // call the application layer to manage the application downlink
+        }
+``` 
+
+### Goto to sleep until the next Tx frame
+```c++
+        if ( Lp.IsJoined ( ) == NOT_JOINED ) {
+            mcu.GotoSleepSecond(5);
+        } else {
+            mcu.GotoSleepSecond ( AppTimeSleeping );
+        }
+```
+Note : In this example , The mm stack implement a duty cycle for Join. So if the time to send a new join is too short, MM stack go back in idle.
+
+
