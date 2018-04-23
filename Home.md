@@ -17,10 +17,15 @@ page to be created with list of items waiting to be developed
 
 ## [MM architecture](https://github.com/LoRaWanMiniMouse/Mini-Mouse/wiki/MM-architecture)
 
-page to be created explaining:
+page explaining:
 * object hierarchy , main functions
 * state machine / operation of the stack
 * timeout protection
+* ...
+
+## [MM code doxygen documentation](https://github.com/LoRaWanMiniMouse/Mini-Mouse/blob/dev/Doxygen/html/index.html)
+
+
 ## Application-MM interface
 How to send/receive a packet ?
 link to the correct doxygen doc page
