@@ -1,5 +1,6 @@
 # Introduction
-The current MM propose an implementation running on a STM32L4, But the MM stack is written in order to be easily port on an other mcu. Contributors are welcome to add a new mcu. This guide will propose to explain how to achieve this task. 
+The current MM propose an implementation running on a STM32L4, But the MM stack is written in order to be easily port on an other mcu. Contributors are welcome to add a new mcu. This guide will propose to explain how to achieve this task.
+The current implementation also propose an implementation using a STM32L053 without any Mbed dependency. 
 
 
 # Implement a new Mcu :
