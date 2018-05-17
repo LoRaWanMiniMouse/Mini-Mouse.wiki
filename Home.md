@@ -23,7 +23,7 @@ page explaining:
 * timeout protection
 * ...
 
-## [MM code doxygen documentation](https://github.com/LoRaWanMiniMouse/Mini-Mouse/blob/dev/Doxygen/html/index.html)
+## [MM code doxygen documentation](https://lorawanminimouse.github.io)
 
 
 ## Application-MM interface
