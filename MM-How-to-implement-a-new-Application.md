@@ -14,7 +14,7 @@ Both sx1276, SX1261 radio are yet supported by MM.
 Radio directory contains the definition of the Radio Classes
 Example to create an object sx1276 : 
 ```c++ 
-SX1276 RadioUser( LORA_SPI_MOSI, LORA_SPI_MISO, LORA_SPI_SCLK, LORA_CS, LORA_RESET );
+SX1276  RadioUser( LORA_CS, LORA_RESET, TX_RX_IT, RX_TIMEOUT_IT);
 ```
 the [UserDefine.h](https://github.com/LoRaWanMiniMouse/Mini-Mouse/blob/dev/UserCode/UserDefine.h) file contains the pin declarations. Have to be set by the user according it board implementation.
 
